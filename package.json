@@ -1,0 +1,12 @@
+{
+  "name": "provision",
+  "version": "1.0.0",
+  "description": "> A professional, single-page provisioning analytics dashboard with advanced filtering, real-time charts, and enterprise-grade UX.",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}

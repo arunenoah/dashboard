@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React Dashboard - Complete Learning Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0b1220;
+            color: #e8eefc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4c6ef5 0%, #748ffc 100%);
+            padding: 40px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        nav {
+            background-color: #101a2e;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #4c6ef5;
+        }
+
+        nav h3 {
+            margin-bottom: 10px;
+            color: #4c6ef5;
+        }
+
+        nav a {
+            display: inline-block;
+            margin-right: 15px;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            background-color: #1f2a3e;
+            color: #4c6ef5;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            background-color: #4c6ef5;
+            color: #ffffff;
+        }
+
+        section {
+            background-color: #101a2e;
+            border: 1px solid #1f2a3e;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        section h2 {
+            color: #4c6ef5;
+            font-size: 24px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #4c6ef5;
+            padding-bottom: 10px;
+        }
+
+        section h3 {
+            color: #748ffc;
+            font-size: 18px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        code {
+            background-color: #0b1220;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #3ddc97;
+            font-family: 'Courier New', monospace;
+        }
+
+        pre {
+            background-color: #0b1220;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #4c6ef5;
+            overflow-x: auto;
+            margin: 15px 0;
+            color: #3ddc97;
+        }
+
+        .file-structure {
+            background-color: #0b1220;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #ffd93d;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background-color: #1f2a3e;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #3ddc97;
+        }
+
+        .stat-card h4 {
+            color: #3ddc97;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 28px;
+            color: #4c6ef5;
+            font-weight: bold;
+        }
+
+        .stat-card span {
+            color: #868e96;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        table th {
+            background-color: #1f2a3e;
+            color: #4c6ef5;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #4c6ef5;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #1f2a3e;
+        }
+
+        table tr:hover {
+            background-color: #1f2a3e;
+        }
+
+        .info-box {
+            background-color: #1f2a3e;
+            border-left: 4px solid #4c6ef5;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .success {
+            border-left-color: #3ddc97;
+        }
+
+        .warning {
+            border-left-color: #ffd93d;
+        }
+
+        .danger {
+            border-left-color: #ff6b6b;
+        }
+
+        .learning-path {
+            background-color: #1f2a3e;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .learning-step {
+            display: flex;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #495057;
+        }
+
+        .learning-step:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-number {
+            background-color: #4c6ef5;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .step-content h4 {
+            color: #4c6ef5;
+            margin-bottom: 5px;
+        }
+
+        .step-content p {
+            color: #868e96;
+            font-size: 13px;
+        }
+
+        .icon {
+            margin-right: 5px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .grid-item {
+            background-color: #1f2a3e;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #495057;
+        }
+
+        .grid-item h4 {
+            color: #4c6ef5;
+            margin-bottom: 10px;
+        }
+
+        .grid-item ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .grid-item li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .grid-item li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #3ddc97;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #868e96;
+            border-top: 1px solid #1f2a3e;
+            margin-top: 40px;
+        }
+
+        .highlight {
+            background-color: rgba(61, 220, 151, 0.1);
+            border-left: 3px solid #3ddc97;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .quick-link {
+            display: inline-block;
+            background-color: #4c6ef5;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            margin: 5px 5px 5px 0;
+            transition: all 0.3s ease;
+        }
+
+        .quick-link:hover {
+            background-color: #5a78f7;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            nav a {
+                display: block;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🚀 React Dashboard Learning Guide</h1>
+            <p>Professional React Architecture & Best Practices - A Complete Educational Resource</p>
+        </header>
+
+        <!-- Navigation -->
+        <nav>
+            <h3>📚 Quick Navigation</h3>
+            <a href="#overview">Overview</a>
+            <a href="#statistics">Statistics</a>
+            <a href="#architecture">Architecture</a>
+            <a href="#hooks">Custom Hooks</a>
+            <a href="#components">Components</a>
+            <a href="#utilities">Utilities</a>
+            <a href="#learning">Learning Path</a>
+            <a href="#next-steps">Next Steps</a>
+        </nav>
+
+        <!-- Overview Section -->
+        <section id="overview">
+            <h2>📋 Project Overview</h2>
+            <p><strong>What:</strong> A professional, enterprise-grade React dashboard for provisioning events management</p>
+            <p><strong>Why:</strong> Educational resource demonstrating React best practices and modern architecture patterns</p>
+            <p><strong>Who:</strong> Freshers, junior developers, and React learners at any level</p>
+
+            <div class="info-box success">
+                <strong>✓ Key Feature:</strong> Every line of code includes comments explaining "why", not just "what" - perfect for learning!
+            </div>
+
+            <h3>What's Been Built (Phase 1: Foundation)</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Custom Hooks</h4>
+                    <p>4</p>
+                    <span>useEvents, useDashboardState, usePeriod, useCharts</span>
+                </div>
+                <div class="stat-card">
+                    <h4>UI Components</h4>
+                    <p>5</p>
+                    <span>Card, Modal, Button, Badge, LoadingSpinner</span>
+                </div>
+                <div class="stat-card">
+                    <h4>Utility Functions</h4>
+                    <p>31</p>
+                    <span>Date helpers (13), Event helpers (18)</span>
+                </div>
+                <div class="stat-card">
+                    <h4>TypeScript Types</h4>
+                    <p>20+</p>
+                    <span>Complete type safety</span>
+                </div>
+                <div class="stat-card">
+                    <h4>Sample Events</h4>
+                    <p>140+</p>
+                    <span>18 unique customers, realistic data</span>
+                </div>
+                <div class="stat-card">
+                    <h4>Documentation</h4>
+                    <p>5 Files</p>
+                    <span>1,100+ lines of guides</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Section -->
+        <section id="statistics">
+            <h2>📊 Complete Project Statistics</h2>
+
+            <h3>Code Breakdown</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Count</th>
+                        <th>Lines of Code</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Custom Hooks</td>
+                        <td>4</td>
+                        <td>1,000+</td>
+                        <td>Business logic & state management</td>
+                    </tr>
+                    <tr>
+                        <td>UI Components</td>
+                        <td>5</td>
+                        <td>750+</td>
+                        <td>Reusable UI building blocks</td>
+                    </tr>
+                    <tr>
+                        <td>Utility Functions</td>
+                        <td>31</td>
+                        <td>650+</td>
+                        <td>Pure data transformation functions</td>
+                    </tr>
+                    <tr>
+                        <td>TypeScript Types</td>
+                        <td>20+</td>
+                        <td>247</td>
+                        <td>Type definitions & interfaces</td>
+                    </tr>
+                    <tr>
+                        <td>Documentation</td>
+                        <td>5 files</td>
+                        <td>1,100+</td>
+                        <td>Learning guides & references</td>
+                    </tr>
+                    <tr>
+                        <td>Theme System</td>
+                        <td>1</td>
+                        <td>500+</td>
+                        <td>Design system & global styles</td>
+                    </tr>
+                    <tr>
+                        <td>Sample Data</td>
+                        <td>140+ events</td>
+                        <td>350+</td>
+                        <td>Realistic test data</td>
+                    </tr>
+                    <tr style="font-weight: bold; background-color: #1f2a3e;">
+                        <td>TOTAL</td>
+                        <td>200+</td>
+                        <td>4,700+</td>
+                        <td>Production-ready foundation</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Architecture Section -->
+        <section id="architecture">
+            <h2>🏗️ Architecture Overview</h2>
+
+            <p>The dashboard uses a <strong>layered architecture</strong> that ensures clean code and easy maintenance:</p>
+
+            <pre>
+┌─────────────────────────────────────────────────────────────┐
+│  React Components (UI Layer)                                │
+│  - Feature components, Common components, Layout            │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│  Custom Hooks (Logic Layer)                                 │
+│  - useEvents, useDashboardState, usePeriod, useCharts      │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│  Utilities (Pure Functions Layer)                           │
+│  - dateHelpers (13), eventHelpers (18)                     │
+└────────────────────┬────────────────────────────────────────┘
+                     │
+┌────────────────────▼────────────────────────────────────────┐
+│  Data & Types Layer                                         │
+│  - mockData, types, theme                                   │
+└─────────────────────────────────────────────────────────────┘
+            </pre>
+
+            <h3>Key Principle</h3>
+            <div class="info-box">
+                <strong>Each layer depends only on layers below it.</strong> This keeps code organized, testable, and maintainable.
+            </div>
+
+            <h3>Project Structure</h3>
+            <div class="file-structure">src/
+├── components/
+│   ├── common/              (Card, Modal, Button, Badge, LoadingSpinner)
+│   ├── features/            (TBD: Dashboard, Charts, Widgets)
+│   └── layout/              (TBD: Header, Sidebar, MainLayout)
+├── hooks/                   (useEvents, useDashboardState, usePeriod, useCharts)
+├── utils/                   (dateHelpers, eventHelpers)
+├── types/                   (20+ TypeScript interfaces)
+├── styles/                  (theme.ts - complete design system)
+├── constants/               (mockData with 140+ sample events)
+└── App.tsx                  (TBD)</div>
+        </section>
+
+        <!-- Hooks Section -->
+        <section id="hooks">
+            <h2>⚙️ Custom Hooks Reference</h2>
+
+            <h3>1️⃣ useEvents()</h3>
+            <p><strong>Purpose:</strong> Manage all event data and provide filtering/aggregation methods</p>
+            <p><strong>Provides:</strong> 8 functions for event management</p>
+            <pre>const {
+  events,                    // All events array
+  getEventsForYear,         // Filter by year
+  getEventsForMonth,        // Filter by year & month
+  getEventsByCustomer,      // Filter by customer
+  getEventsByType,          // Filter by type (install/cancel/replace)
+  aggregateByMonth,         // Group & count by month
+  getUniqueCustomers,       // Get unique customer list
+  getCustomerMetrics,       // Calculate metrics per customer
+  getEventCounts,           // Get total counts
+} = useEvents();</pre>
+
+            <div class="highlight">
+                <strong>💡 Learn:</strong> How to extract business logic into reusable hooks, useCallback optimization, memoization
+            </div>
+
+            <h3>2️⃣ useDashboardState()</h3>
+            <p><strong>Purpose:</strong> Manage dashboard UI state (filters, pagination, view selections)</p>
+            <p><strong>Provides:</strong> 10+ state setter functions</p>
+            <pre>const {
+  state,                    // Current state object
+  setYear, setView, setPage, // Individual setters
+  setEventType, setSearch,  // Filter setters
+  resetFilters,             // Reset all to defaults
+  resetToDefault,           // Partial reset
+} = useDashboardState();</pre>
+
+            <div class="highlight">
+                <strong>💡 Learn:</strong> Centralized state management, useCallback patterns, partial updates
+            </div>
+
+            <h3>3️⃣ usePeriod()</h3>
+            <p><strong>Purpose:</strong> Provide date/period calculation utilities</p>
+            <p><strong>Provides:</strong> 11 utility functions</p>
+            <pre>const {
+  getMonthName,            // 'January' from month number
+  getDaysInMonth,          // Days in specific month
+  getWeekNumber,           // ISO week number
+  formatDate,              // '2025-01-03' format
+  isDateInRange,           // Check date range
+  getQuarter,              // Get Q1/Q2/Q3/Q4
+} = usePeriod();</pre>
+
+            <div class="highlight">
+                <strong>💡 Learn:</strong> ISO week calculations, date operations, utility hook patterns
+            </div>
+
+            <h3>4️⃣ useCharts()</h3>
+            <p><strong>Purpose:</strong> Provide chart configuration and formatting utilities</p>
+            <p><strong>Provides:</strong> 10+ utility functions</p>
+            <pre>const {
+  getChartConfig,          // Chart.js configuration
+  getLineChartData,        // Transform data for line charts
+  getEventTypeColor,       // Get color for event type
+  getStatusColor,          // Get color for status
+  formatCurrency,          // Format as currency ($1,000)
+  formatNumber,            // Add thousand separators
+  formatPercent,           // Format as percentage
+} = useCharts();</pre>
+
+            <div class="highlight">
+                <strong>💡 Learn:</strong> Chart configuration patterns, formatting utilities, color management
+            </div>
+        </section>
+
+        <!-- Components Section -->
+        <section id="components">
+            <h2>🎨 UI Components Reference</h2>
+
+            <h3>5 Reusable Components</h3>
+
+            <h4>1. Card Component</h4>
+            <p>Reusable container with optional title and click handler</p>
+            <pre>&lt;Card title="Monthly Installs" onClick={() => console.log('clicked')}&gt;
+  &lt;div&gt;42 new installations&lt;/div&gt;
+&lt;/Card&gt;</pre>
+
+            <h4>2. Modal Component</h4>
+            <p>Dialog/overlay for detailed information with multiple close mechanisms</p>
+            <pre>&lt;Modal
+  isOpen={isOpen}
+  title="Customer Details"
+  onClose={() => setIsOpen(false)}
+  size="medium"
+&gt;
+  &lt;CustomerDetails /&gt;
+&lt;/Modal&gt;</pre>
+
+            <h4>3. Button Component</h4>
+            <p>Styled button with variants and loading states</p>
+            <pre>&lt;Button variant="primary" size="large" isLoading={saving}&gt;
+  Save Changes
+&lt;/Button&gt;</pre>
+
+            <h4>4. Badge Component</h4>
+            <p>Status label with semantic color coding</p>
+            <pre>&lt;Badge variant="success" size="medium"&gt;Active&lt;/Badge&gt;
+&lt;Badge variant="danger" size="small"&gt;Critical&lt;/Badge&gt;</pre>
+
+            <h4>5. LoadingSpinner Component</h4>
+            <p>Loading indicator for async operations</p>
+            <pre>{isLoading && &lt;LoadingSpinner message="Loading..." size="medium" /&gt;}</pre>
+
+            <div class="highlight">
+                <strong>💡 Learn:</strong> Component composition, props interfaces, CSS-in-JS, accessibility features
+            </div>
+        </section>
+
+        <!-- Utilities Section -->
+        <section id="utilities">
+            <h2>🔧 Utility Functions (31 Total)</h2>
+
+            <h3>Date Helpers (13 functions)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Function</th>
+                        <th>Purpose</th>
+                        <th>Example</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>formatDateDisplay()</code></td>
+                        <td>Format date to readable string</td>
+                        <td>'Jan 03, 2025'</td>
+                    </tr>
+                    <tr>
+                        <td><code>getDayName()</code></td>
+                        <td>Get day name (Monday, Tuesday)</td>
+                        <td>'Friday'</td>
+                    </tr>
+                    <tr>
+                        <td><code>isDateToday()</code></td>
+                        <td>Check if date is today</td>
+                        <td>true/false</td>
+                    </tr>
+                    <tr>
+                        <td><code>daysDifference()</code></td>
+                        <td>Calculate days between dates</td>
+                        <td>7</td>
+                    </tr>
+                    <tr>
+                        <td><code>addDays()</code></td>
+                        <td>Add/subtract days from date</td>
+                        <td>'2025-01-08'</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Event Helpers (18 functions)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Function</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>filterEventsByType()</code></td>
+                        <td>Filter by 'install', 'cancel', or 'replace'</td>
+                    </tr>
+                    <tr>
+                        <td><code>filterEventsByCustomer()</code></td>
+                        <td>Filter by customer name</td>
+                    </tr>
+                    <tr>
+                        <td><code>filterEvents()</code></td>
+                        <td>Multi-criteria filtering</td>
+                    </tr>
+                    <tr>
+                        <td><code>groupEventsByCustomer()</code></td>
+                        <td>Create map: customer → events</td>
+                    </tr>
+                    <tr>
+                        <td><code>getEventStats()</code></td>
+                        <td>Count installs/cancels/replaces</td>
+                    </tr>
+                    <tr>
+                        <td><code>calculateChurnRate()</code></td>
+                        <td>Calculate churn percentage</td>
+                    </tr>
+                    <tr>
+                        <td><code>sortByDateNewest()</code></td>
+                        <td>Sort events, newest first</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="highlight">
+                <strong>💡 Learn:</strong> Pure functions, data transformation patterns, functional programming
+            </div>
+        </section>
+
+        <!-- Learning Path Section -->
+        <section id="learning">
+            <h2>🎓 Recommended Learning Paths</h2>
+
+            <h3>Path 1: Complete Beginner (5 Days)</h3>
+            <div class="learning-path">
+                <div class="learning-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Day 1: Foundation & Overview</h4>
+                        <p>Read README_REACT.md to understand project structure and learning objectives</p>
+                    </div>
+                </div>
+
+                <div class="learning-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Day 2: Understand Data</h4>
+                        <p>Study types/index.ts (data shapes) and constants/mockData.ts (sample events)</p>
+                    </div>
+                </div>
+
+                <div class="learning-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Day 3: Learn Custom Hooks</h4>
+                        <p>Read REACT_GUIDE.md hooks reference and study hooks/useEvents.ts</p>
+                    </div>
+                </div>
+
+                <div class="learning-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Day 4: Study Components</h4>
+                        <p>Review components/common/ folder and understand component patterns</p>
+                    </div>
+                </div>
+
+                <div class="learning-step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h4>Day 5: Build Your First Feature</h4>
+                        <p>Follow QUICK_START.md to create a component using hooks and utilities</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Path 2: Intermediate Developer (2-3 Days)</h3>
+            <div class="learning-path">
+                <div class="learning-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Day 1: Architecture Deep Dive</h4>
+                        <p>Read REACT_GUIDE.md completely, focus on architecture and patterns</p>
+                    </div>
+                </div>
+
+                <div class="learning-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Day 2: Code Review</h4>
+                        <p>Review all source files, understand implementation details</p>
+                    </div>
+                </div>
+
+                <div class="learning-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Day 3: Build & Extend</h4>
+                        <p>Create new feature components following established patterns</p>
+                    </div>
+                </div>
+            </div>
+
+            <h3>Path 3: Just Want to Code</h3>
+            <div class="learning-path">
+                <div class="learning-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>Read QUICK_START.md (5 minutes)</h4>
+                        <p>Installation, imports, first component example</p>
+                    </div>
+                </div>
+
+                <div class="learning-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>Copy Example Code (5 minutes)</h4>
+                        <p>Run the Dashboard example and see it work</p>
+                    </div>
+                </div>
+
+                <div class="learning-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>Modify & Experiment (10 minutes)</h4>
+                        <p>Change colors, add new cards, use different hooks</p>
+                    </div>
+                </div>
+
+                <div class="learning-step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h4>Reference as Needed</h4>
+                        <p>Keep REACT_GUIDE.md open for quick lookups</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Key Concepts Section -->
+        <section>
+            <h2>🧠 Key Concepts Demonstrated</h2>
+
+            <div class="grid-2">
+                <div class="grid-item">
+                    <h4>✅ Component Composition</h4>
+                    <ul>
+                        <li>Reusable UI components</li>
+                        <li>Props interfaces</li>
+                        <li>Component hierarchy</li>
+                        <li>Accessibility features</li>
+                    </ul>
+                </div>
+
+                <div class="grid-item">
+                    <h4>✅ Custom Hooks</h4>
+                    <ul>
+                        <li>Logic extraction pattern</li>
+                        <li>useCallback optimization</li>
+                        <li>Memoization</li>
+                        <li>Hook composition</li>
+                    </ul>
+                </div>
+
+                <div class="grid-item">
+                    <h4>✅ TypeScript</h4>
+                    <ul>
+                        <li>Interface definition</li>
+                        <li>Type-safe props</li>
+                        <li>Union types</li>
+                        <li>Generic types</li>
+                    </ul>
+                </div>
+
+                <div class="grid-item">
+                    <h4>✅ Data Management</h4>
+                    <ul>
+                        <li>Event filtering</li>
+                        <li>Metric calculation</li>
+                        <li>Period aggregation</li>
+                        <li>Pure functions</li>
+                    </ul>
+                </div>
+
+                <div class="grid-item">
+                    <h4>✅ Design System</h4>
+                    <ul>
+                        <li>Centralized colors</li>
+                        <li>Consistent spacing</li>
+                        <li>Typography scale</li>
+                        <li>Global styles</li>
+                    </ul>
+                </div>
+
+                <div class="grid-item">
+                    <h4>✅ Best Practices</h4>
+                    <ul>
+                        <li>SOLID principles</li>
+                        <li>DRY pattern</li>
+                        <li>Clean code</li>
+                        <li>Performance optimization</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Documentation Section -->
+        <section>
+            <h2>📚 Complete Documentation Suite</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>File</th>
+                        <th>Purpose</th>
+                        <th>Best For</th>
+                        <th>Read Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>README_REACT.md</strong></td>
+                        <td>Project overview & learning objectives</td>
+                        <td>Everyone (start here)</td>
+                        <td>15 min</td>
+                    </tr>
+                    <tr>
+                        <td><strong>QUICK_START.md</strong></td>
+                        <td>Installation & immediate coding</td>
+                        <td>Developers ready to code</td>
+                        <td>5 min</td>
+                    </tr>
+                    <tr>
+                        <td><strong>REACT_GUIDE.md</strong></td>
+                        <td>Comprehensive reference guide</td>
+                        <td>Deep understanding needed</td>
+                        <td>30 min</td>
+                    </tr>
+                    <tr>
+                        <td><strong>PROJECT_SUMMARY.md</strong></td>
+                        <td>Executive overview</td>
+                        <td>Project scope & statistics</td>
+                        <td>10 min</td>
+                    </tr>
+                    <tr>
+                        <td><strong>INDEX.md</strong></td>
+                        <td>Navigation & file index</td>
+                        <td>Finding specific information</td>
+                        <td>5 min</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Next Steps Section -->
+        <section id="next-steps">
+            <h2>🚀 Next Steps & Roadmap</h2>
+
+            <h3>Phase 2: Layout Components (Next to Build)</h3>
+            <div class="grid-2">
+                <div class="grid-item">
+                    <h4>Header Component</h4>
+                    <p>Navigation bar with title and user menu</p>
+                </div>
+                <div class="grid-item">
+                    <h4>Sidebar Component</h4>
+                    <p>Filter panel with year, view, and type selectors</p>
+                </div>
+                <div class="grid-item">
+                    <h4>MainLayout</h4>
+                    <p>Combines Header and Sidebar with content area</p>
+                </div>
+                <div class="grid-item">
+                    <h4>Responsive Design</h4>
+                    <p>Mobile-friendly layouts and breakpoints</p>
+                </div>
+            </div>
+
+            <h3>Phase 3: Feature Components</h3>
+            <div class="grid-2">
+                <div class="grid-item">
+                    <h4>Dashboard Component</h4>
+                    <p>KPI cards with event statistics</p>
+                </div>
+                <div class="grid-item">
+                    <h4>Chart Components</h4>
+                    <p>Line, doughnut, and bar charts</p>
+                </div>
+                <div class="grid-item">
+                    <h4>Widget Components</h4>
+                    <p>Customer segments, churn analysis, activity logs</p>
+                </div>
+                <div class="grid-item">
+                    <h4>Detail Modals</h4>
+                    <p>Drill-down details for each metric</p>
+                </div>
+            </div>
+
+            <h3>Phase 4: Integration & Polish</h3>
+            <ul style="margin-left: 20px;">
+                <li>✓ App.tsx root component</li>
+                <li>✓ React Router setup</li>
+                <li>✓ Error boundaries & error handling</li>
+                <li>✓ Loading states management</li>
+                <li>✓ API integration (replace mock data)</li>
+                <li>✓ Performance optimization</li>
+                <li>✓ Unit & integration tests</li>
+            </ul>
+
+            <div class="info-box warning">
+                <strong>How to Contribute:</strong> Follow the established patterns, maintain TypeScript coverage, add tests, document your code. Each new feature should enhance the learning resource!
+            </div>
+        </section>
+
+        <!-- Quick Reference Section -->
+        <section>
+            <h2>⚡ Quick Reference Cheatsheet</h2>
+
+            <h3>Importing Hooks</h3>
+            <pre>import { useEvents, useDashboardState, usePeriod, useCharts } from '../hooks';</pre>
+
+            <h3>Importing Components</h3>
+            <pre>import { Card, Modal, Button, Badge, LoadingSpinner } from '../components/common';</pre>
+
+            <h3>Importing Utilities</h3>
+            <pre>import {
+  formatDateDisplay,
+  filterEvents,
+  calculateChurnRate
+} from '../utils';</pre>
+
+            <h3>Using Theme</h3>
+            <pre>import { theme } from '../styles/theme';
+
+const color = theme.colors.primary;
+const padding = theme.spacing.md;
+const font = theme.typography.sizes.lg;</pre>
+
+            <h3>Common Hook Usage Patterns</h3>
+            <pre>// Get events for a customer
+const { getEventsByCustomer } = useEvents();
+const acmeEvents = getEventsByCustomer('ACME Pty Ltd');
+
+// Filter with multiple criteria
+const { events } = useEvents();
+const filtered = filterEvents(events, {
+  eventType: 'install',
+  startDate: '2025-01-01'
+});
+
+// Get dashboard state
+const { state, setYear, setPage } = useDashboardState();
+
+// Use period utilities
+const { formatDate, getMonthName } = usePeriod();</pre>
+        </section>
+
+        <!-- Best Practices Section -->
+        <section>
+            <h2>💡 Best Practices & Tips</h2>
+
+            <div class="info-box success">
+                <h4>✅ DO</h4>
+                <ul>
+                    <li>Use hooks from the barrel export: <code>import { useEvents } from '../hooks'</code></li>
+                    <li>Use utilities for data transformations</li>
+                    <li>Use theme object for all colors and spacing</li>
+                    <li>Memoize callbacks in custom hooks with useCallback</li>
+                    <li>Define TypeScript interfaces for all props</li>
+                    <li>Add comments explaining "why", not just "what"</li>
+                </ul>
+            </div>
+
+            <div class="info-box danger">
+                <h4>❌ AVOID</h4>
+                <ul>
+                    <li>Using <code>any</code> types - use full TypeScript</li>
+                    <li>Hardcoded colors - use theme object</li>
+                    <li>Duplicating data filtering logic - extract to utilities</li>
+                    <li>Class components - use functional components with hooks</li>
+                    <li>Global state without Context - use hooks first</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p style="margin-bottom: 10px;">
+                <strong>React Dashboard - Professional Learning Resource</strong>
+            </p>
+            <p>4,700+ lines of production-ready code with comprehensive documentation</p>
+            <p>Perfect for learning React best practices, custom hooks, and modern architecture patterns</p>
+            <p style="margin-top: 20px; color: #4c6ef5;">
+                Happy Learning! 🚀
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

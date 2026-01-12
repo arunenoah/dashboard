@@ -1,0 +1,286 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║              📊 COMPARISON WIDGET — QUICK START & VISUAL GUIDE                ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+WHAT IS IT?
+
+The Comparison Widget shows your metrics from the previous period (month or week)
+so you can see trends at a glance.
+
+Example: Viewing March 2025? The widget shows February 2025 values for comparison.
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+WHERE IS IT?
+
+Right sidebar of dashboard, below the Breakdown Chart
+
+┌─────────────────────────────────────┐
+│  Breakdown (selected period)         │
+│                                     │
+│  [Bar Chart Here]                   │
+│                                     │
+│ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─  │
+│                                     │
+│  📊 Previous Period Comparison      │ ← NEW WIDGET
+│                                     │
+│  Installations                      │
+│    2 (prev) →  5 (current) +150%↑  │
+│                                     │
+│  Cancellations                      │
+│    1 (prev) →  2 (current) +100%↑  │
+│                                     │
+│  Replacements                       │
+│    3 (prev) →  1 (current) -67%↓   │
+│                                     │
+└─────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+HOW TO USE IT
+
+Step 1: Open dashboard (dash.html)
+Step 2: Click on any chart point to select a month/week
+Step 3: Comparison widget appears below the breakdown chart
+Step 4: Review the three metrics and their changes
+Step 5: Switch to another month by clicking different chart points
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+READING THE DATA
+
+For each metric row, you see 3 pieces of information:
+
+Column 1: Previous Period Value
+  └─ Shown in muted gray color
+  └─ Example: "2" means 2 installations in February
+
+Column 2: Current Period Value
+  └─ Shown in bright white (bold)
+  └─ Example: "5" means 5 installations in March
+
+Column 3: Change Percentage
+  └─ Color-coded indicator
+  └─ Green = increase (good for installs, bad for cancels)
+  └─ Red = decrease (bad for installs, good for cancels)
+  └─ Example: "+150%" means 150% increase from previous month
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+INTERPRETING THE COLORS
+
+🟢 GREEN ARROW (↑)
+  └─ Metric increased compared to previous period
+  └─ Favorable for: Installations, Revenue
+  └─ Unfavorable for: Cancellations, Issues
+
+🔴 RED ARROW (↓)
+  └─ Metric decreased compared to previous period
+  └─ Favorable for: Cancellations, Issues
+  └─ Unfavorable for: Installations, Revenue
+
+⚪ GRAY DASH (–)
+  └─ No change OR no data in previous period
+  └─ "New metric" or "stable performance"
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+EXAMPLE: SPOTTING TRENDS
+
+Scenario: You're analyzing March 2025
+
+Installations
+  Feb: 3  →  Mar: 5  →  +67% ↑  (Growth!)
+
+Cancellations
+  Feb: 2  →  Mar: 4  →  +100% ↑ (Rising churn - concerning)
+
+Replacements
+  Feb: 1  →  Mar: 3  →  +200% ↑ (Device quality issue)
+
+INSIGHT: Strong growth but with quality issues. Investigate device failures.
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+EXAMPLE: STABLE PERFORMANCE
+
+Scenario: Viewing June 2025
+
+Installations
+  May: 4  →  Jun: 4  →  –  (Stable)
+
+Cancellations
+  May: 1  →  Jun: 1  →  –  (Stable churn rate)
+
+Replacements
+  May: 2  →  Jun: 2  →  –  (Stable quality)
+
+INSIGHT: Consistent month-over-month metrics. Business operating normally.
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+WHEN THE WIDGET APPEARS
+
+✅ Monthly View + Selected Month
+   Example: You click "Mar 2025" in chart
+   Result: Compares to "Feb 2025"
+
+✅ Weekly View + Selected Week
+   Example: You click "Week 12" in chart
+   Result: Compares to "Week 11"
+
+❌ Yearly View
+   → Widget hidden (can't compare to "2024" when viewing "2025")
+
+❌ No Selection
+   → Widget hidden (nothing selected yet)
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+PRO TIPS
+
+Tip 1: Rapid Period Comparison
+  Click different chart bars quickly to see trends across months
+  Watch the % changes to spot patterns
+
+Tip 2: Identify Anomalies
+  Look for sudden changes (e.g., +100% increase)
+  These often indicate events (product launch, price change, issue)
+
+Tip 3: Track Net Impact
+  Consider all 3 metrics together
+  High installs + low cancels = healthy growth
+  High cancels + high replaces = quality/satisfaction issue
+
+Tip 4: Monthly vs Weekly
+  Monthly: See broader trends
+  Weekly: Spot short-term spikes
+
+Tip 5: Export and Present
+  Take a screenshot of the widget
+  Share with team for discussion
+  Use data to inform decisions
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+COMPARISON CALCULATION LOGIC
+
+The % Change is calculated as:
+
+  ((Current - Previous) / Previous) × 100
+
+Examples:
+
+  Current: 5, Previous: 2
+  Calculation: ((5 - 2) / 2) × 100 = 150%
+  Result: +150% ↑
+
+  Current: 1, Previous: 3
+  Calculation: ((1 - 3) / 3) × 100 = -67%
+  Result: -67% ↓
+
+  Current: 4, Previous: 0 (no data)
+  Calculation: Can't divide by 0, so shows "+4"
+  Result: +4 (4 new events)
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+EDGE CASES
+
+Case 1: First Month of Year (January)
+  └─ Previous period = December of previous year
+  └─ Data included if available
+  └─ Example: Jan 2025 compares to Dec 2024
+
+Case 2: New Metric (Previous = 0)
+  └─ Shows "+N" instead of percentage
+  └─ Example: Previous 0 → Current 5 = "+5"
+  └─ Color: Green (growth)
+
+Case 3: Metric Goes to Zero (Current = 0, Previous > 0)
+  └─ Shows "-100%"
+  └─ Color: Red (decrease)
+  └─ Interpretation depends on metric
+    - Good for cancellations
+    - Bad for installations
+
+Case 4: Both Zero (Previous = 0, Current = 0)
+  └─ Shows "–" (dash)
+  └─ Color: Gray (neutral)
+  └─ Interpretation: No activity in either period
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+KEYBOARD SHORTCUTS
+
+No special shortcuts yet, but coming in v2.2:
+  • Left Arrow: Previous month
+  • Right Arrow: Next month
+  • [Space]: Show/hide comparison widget
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+TROUBLESHOOTING
+
+Problem: Comparison widget doesn't appear
+  → Solution: Make sure you've clicked on a chart point
+  → Solution: Check you're in Monthly or Weekly view (not Yearly)
+
+Problem: Shows "–" for all metrics
+  → Reason: No data in previous period
+  → Example: Jan 2025 compared to Dec 2024 (no events)
+  → Solution: Select a different month
+
+Problem: Numbers don't match between widgets
+  → Reason: Different filtering applied
+  → Example: Filter set to "Installations only"
+  → Solution: Clear filters to see all event types
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+NEXT FEATURES (Planned)
+
+v2.2: Year-over-Year Comparison
+  └─ Compare Mar 2025 to Mar 2024
+  └─ See annual growth trends
+
+v2.3: Trend Sparklines
+  └─ Mini charts showing 3-month history
+  └─ Quick visual of trend direction
+
+v2.4: Custom Comparison
+  └─ Compare any 2 periods you select
+  └─ More flexible analysis
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+LEARNING RESOURCES
+
+For more details, see:
+  • dash.html          → View the code (search for "renderComparisonWidget")
+  • FEATURE_UPDATE.md  → Technical details and examples
+  • QUICK_START.md     → General dashboard guide
+  • UX_ANALYSIS.md     → Design principles
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+✅ READY TO USE
+
+The Comparison Widget is now live in your dashboard.
+
+Open dash.html, click on any month in the chart, and watch the comparison
+appear instantly below the breakdown chart.
+
+Happy analyzing! 📊
+
+═══════════════════════════════════════════════════════════════════════════════════
+
+Version: 2.1 (Comparison Widget Edition)
+Date: January 2, 2026
+Status: Production Ready ✅
+
+═══════════════════════════════════════════════════════════════════════════════════

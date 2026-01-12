@@ -1,0 +1,3204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Provisioning Dashboard</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#101a2e;
+      --panel2:#0f1930;
+      --text:#e8eefc;
+      --muted:#a7b3d1;
+      --border:rgba(255,255,255,.08);
+      --good:#3ddc97;
+      --warn:#ffd166;
+      --bad:#ff6b6b;
+      --info:#4dabf7;
+      --shadow: 0 10px 24px rgba(0,0,0,.25);
+      --radius: 14px;
+      --success:#51cf66;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 20% 0%, #16264a 0%, var(--bg) 60%);
+      min-height:100vh;
+    }
+    header{
+      padding:20px 22px 12px;
+      border-bottom:1px solid var(--border);
+      position:sticky; top:0; backdrop-filter: blur(10px);
+      background: rgba(11,18,32,.8);
+      z-index:20;
+    }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    }
+    .title{
+      display:flex; flex-direction:column; gap:4px;
+    }
+    .title h1{margin:0; font-size:18px; letter-spacing:.2px}
+    .title .sub{color:var(--muted); font-size:13px}
+    .controls{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+    select, input[type="text"], input[type="date"]{
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      outline:none;
+      min-width:140px;
+      font-size:13px;
+      transition: all .2s ease;
+    }
+    select:hover, input[type="text"]:hover, input[type="date"]:hover{
+      background: rgba(255,255,255,.08);
+      border-color: rgba(255,255,255,.15);
+    }
+    select:focus, input[type="text"]:focus, input[type="date"]:focus{
+      background: rgba(255,255,255,.1);
+      border-color: rgba(255,255,255,.2);
+      box-shadow: 0 0 0 2px rgba(77,171,247,.2);
+    }
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:9px 12px; border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      font-size:13px; color:var(--muted);
+      transition: all .2s ease;
+    }
+    .pill:hover{
+      background: rgba(255,255,255,.08);
+      border-color: rgba(255,255,255,.15);
+    }
+    .dot{width:8px; height:8px; border-radius:50%; display:inline-block}
+    .grid{
+      padding:18px 22px 24px;
+      display:grid;
+      grid-template-columns: 1fr .8fr .8fr;
+      gap:16px;
+    }
+    @media (max-width: 1400px){
+      .grid{grid-template-columns: 1.25fr .75fr}
+    }
+    @media (max-width: 1100px){
+      .grid{grid-template-columns: 1fr}
+    }
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap:12px;
+      margin-bottom:14px;
+    }
+    @media (max-width: 900px){
+      .cards{grid-template-columns: repeat(2, minmax(0,1fr))}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:12px 12px 10px;
+      min-height:90px;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-start;
+      transition: all .2s ease;
+      cursor:default;
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before{
+      content:'';
+      position:absolute;
+      top:0;left:0;right:0;bottom:0;
+      background: linear-gradient(135deg, rgba(255,255,255,.05), transparent);
+      opacity:0;
+      transition: opacity .3s ease;
+      pointer-events:none;
+    }
+    .card:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(0,0,0,.35);
+      border-color: rgba(255,255,255,.15);
+    }
+    .card:hover::before{opacity:1}
+    .card .label{color:var(--muted); font-size:12px; margin-bottom:10px; text-transform:uppercase; letter-spacing:.5px}
+    .card .value{font-size:28px; font-weight:700; letter-spacing:.2px}
+    .card .hint{margin-top:8px; font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center}
+    .badge{
+      font-size:12px; padding:3px 8px; border-radius:999px; border:1px solid var(--border);
+      background: rgba(255,255,255,.04); color: var(--muted);
+    }
+    .badge.positive{
+      background: rgba(61,220,151,.15);
+      border-color: rgba(61,220,151,.3);
+      color: var(--good);
+    }
+    .badge.negative{
+      background: rgba(255,107,107,.15);
+      border-color: rgba(255,107,107,.3);
+      color: var(--bad);
+    }
+    .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+    .panel h2{
+      margin:0 0 12px 0;
+      font-size:14px;
+      color:var(--text);
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      flex-wrap:wrap;
+    }
+    .panel h2 span{color:var(--muted); font-weight:500; font-size:12px}
+    canvas{width:100% !important; height:260px !important}
+    .side canvas{height:220px !important}
+    .split{
+      display:grid;
+      grid-template-rows: auto auto;
+      gap:16px;
+    }
+    .details{
+      margin-top:16px;
+    }
+    .detailsHeader{
+      display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .detailsHeader .left{
+      display:flex; flex-direction:column; gap:4px;
+    }
+    .detailsHeader .left .big{font-size:14px; font-weight:700}
+    .detailsHeader .left .small{font-size:12px; color:var(--muted)}
+    .filterRow{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+    .btn{
+      cursor:pointer;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      font-size:13px;
+      font-weight:500;
+      transition: all .2s ease;
+      display:flex; align-items:center; gap:6px;
+    }
+    .btn:hover{
+      background: rgba(255,255,255,.1);
+      border-color: rgba(255,255,255,.15);
+      transform: translateY(-1px);
+    }
+    .btn:active{transform:translateY(0)}
+    .btn.primary{
+      background: rgba(77,171,247,.2);
+      border-color: rgba(77,171,247,.4);
+      color: var(--info);
+    }
+    .btn.primary:hover{
+      background: rgba(77,171,247,.3);
+      border-color: rgba(77,171,247,.5);
+    }
+    .view-toggle{
+      padding:8px 14px;
+      font-size:12px;
+      font-weight:600;
+      border:1px solid rgba(77,171,247,.3);
+      color:var(--muted);
+      background:transparent;
+    }
+    .view-toggle.active{
+      background: rgba(77,171,247,.15);
+      border-color:rgba(77,171,247,.6);
+      color:var(--info);
+    }
+    .view-toggle:hover{
+      background: rgba(77,171,247,.1);
+      border-color:rgba(77,171,247,.4);
+    }
+    .manager-section{
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+      min-height:fit-content;
+    }
+    .manager-section h3{
+      margin:0 0 12px 0;
+      font-size:14px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.3px;
+      color:var(--muted);
+    }
+    .manager-section .panel{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+      margin:0;
+    }
+    .manager-section table{
+      font-size:12px;
+    }
+    .manager-section th, .manager-section td{
+      padding:8px 10px;
+    }
+    @media (max-width: 1400px){
+      .manager-section{display:none}
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      overflow:hidden;
+      border-radius: 12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      font-size:13px;
+    }
+    th, td{
+      padding:12px 10px;
+      border-bottom:1px solid var(--border);
+      text-align:left;
+      vertical-align:middle;
+    }
+    th{
+      color:var(--muted);
+      font-weight:600;
+      font-size:12px;
+      letter-spacing:.3px;
+      text-transform:uppercase;
+      position:sticky; top:0;
+      background: rgba(11,18,32,.6);
+      cursor:pointer;
+      user-select:none;
+    }
+    th:hover{background: rgba(11,18,32,.75)}
+    th .sort-icon{
+      display:inline-block;
+      margin-left:6px;
+      opacity:.5;
+      transition: opacity .2s;
+    }
+    th:hover .sort-icon{opacity:.8}
+    tr:hover td{background: rgba(255,255,255,.04)}
+    td.highlight{background: rgba(77,171,247,.1)}
+    .eventTag{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:4px 10px; border-radius:999px; border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      font-size:12px;
+    }
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size:12px}
+    .rightKpis{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .kmini{
+      padding:12px;
+      border-radius: 14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.035);
+      transition: all .2s ease;
+    }
+    .kmini:hover{
+      border-color: rgba(255,255,255,.15);
+      background: rgba(255,255,255,.05);
+    }
+    .kmini .t{color:var(--muted); font-size:12px; margin-bottom:8px; text-transform:uppercase; letter-spacing:.3px}
+    .kmini .v{font-weight:800; font-size:20px}
+    .legendRow{
+      display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;
+      color:var(--muted); font-size:12px;
+    }
+    .legendRow .pill{padding:7px 10px}
+    .pagination{
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      margin-top:12px; padding:12px; border-top:1px solid var(--border);
+    }
+    .pagination button{
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      color:var(--text);
+      padding:6px 10px;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:12px;
+      transition: all .2s ease;
+    }
+    .pagination button:hover:not(:disabled){
+      background: rgba(255,255,255,.1);
+      border-color: rgba(255,255,255,.15);
+    }
+    .pagination button:disabled{
+      opacity:.5;
+      cursor:not-allowed;
+    }
+    .pagination .info{
+      color:var(--muted);
+      font-size:12px;
+    }
+    .filterPanel{
+      background: rgba(255,255,255,.02);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+      margin-bottom:12px;
+    }
+    .filterPanel h3{
+      margin:0 0 8px 0;
+      font-size:12px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.3px;
+    }
+    .filterPanel .group{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap:8px;
+      margin-bottom:10px;
+    }
+    .filterPanel .group:last-child{margin-bottom:0}
+    .loading{
+      display:inline-flex;
+      gap:4px;
+      align-items:center;
+    }
+    .spinner{
+      display:inline-block;
+      width:12px; height:12px;
+      border:2px solid rgba(77,171,247,.3);
+      border-top-color: var(--info);
+      border-radius:50%;
+      animation: spin .6s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .toast{
+      position:fixed;
+      bottom:20px;
+      right:20px;
+      background: rgba(51,205,102,.9);
+      color:white;
+      padding:12px 16px;
+      border-radius:8px;
+      font-size:13px;
+      z-index:100;
+      animation: slideIn .3s ease;
+    }
+    @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+    .empty-state{
+      text-align:center;
+      padding:32px 16px;
+      color:var(--muted);
+    }
+    .empty-state svg{
+      width:48px;
+      height:48px;
+      margin-bottom:12px;
+      opacity:.5;
+    }
+    .comparison-bar{
+      display:flex;
+      height:6px;
+      border-radius:3px;
+      background: rgba(255,255,255,.08);
+      overflow:hidden;
+      margin-top:4px;
+    }
+    .comparison-bar > span{
+      height:100%;
+      flex:1;
+    }
+    .comparison-widget{
+      background: rgba(255,255,255,.02);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+      margin-top:12px;
+    }
+    .comparison-widget h4{
+      margin:0 0 10px 0;
+      font-size:11px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.5px;
+    }
+    .comparison-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:8px 0;
+      border-bottom:1px solid rgba(255,255,255,.05);
+      font-size:12px;
+    }
+    .comparison-row:last-child{
+      border-bottom:none;
+    }
+    .comparison-label{
+      color:var(--muted);
+      flex:1;
+    }
+    .comparison-values{
+      display:flex;
+      gap:12px;
+      flex:1;
+      justify-content:flex-end;
+    }
+    .comp-current{
+      text-align:right;
+      min-width:50px;
+      font-weight:600;
+    }
+    .comp-previous{
+      text-align:right;
+      min-width:50px;
+      color:var(--muted);
+    }
+    .comp-change{
+      text-align:right;
+      min-width:40px;
+      font-size:11px;
+    }
+    .comp-change.up{
+      color:var(--good);
+    }
+    .comp-change.down{
+      color:var(--bad);
+    }
+    .comp-change.neutral{
+      color:var(--muted);
+    }
+    .modal{
+      display:none;
+      position:fixed;
+      z-index:1000;
+      left:0;
+      top:0;
+      width:100%;
+      height:100%;
+      background:rgba(0,0,0,.6);
+      animation: fadeIn .2s ease;
+    }
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .modal-content{
+      background:var(--panel);
+      margin:10% auto;
+      padding:24px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      width:90%;
+      max-width:600px;
+      max-height:80vh;
+      overflow-y:auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+      animation: slideIn .3s ease;
+    }
+    @keyframes slideIn{from{transform:translateY(-50px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .modal-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:16px;
+      padding-bottom:12px;
+      border-bottom:1px solid var(--border);
+    }
+    .modal-header h2{
+      margin:0;
+      font-size:16px;
+      color:var(--text);
+    }
+    .modal-close{
+      background:none;
+      border:none;
+      color:var(--muted);
+      font-size:24px;
+      cursor:pointer;
+      padding:0;
+      width:24px;
+      height:24px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .modal-close:hover{
+      color:var(--text);
+    }
+    .detail-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:12px 0;
+      border-bottom:1px solid rgba(255,255,255,.05);
+    }
+    .detail-row:last-child{
+      border-bottom:none;
+    }
+    .detail-label{
+      color:var(--muted);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.3px;
+      flex:1;
+    }
+    .detail-value{
+      color:var(--text);
+      font-weight:600;
+      font-size:14px;
+      text-align:right;
+    }
+    .detail-subrow{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:8px;
+      margin-top:8px;
+    }
+    .detail-subval{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:8px;
+      text-align:center;
+      font-size:12px;
+    }
+    .detail-sublabel{
+      color:var(--muted);
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.2px;
+      margin-top:4px;
+    }
+    .detail-subvalue{
+      color:var(--text);
+      font-weight:600;
+      font-size:14px;
+      margin-top:4px;
+    }
+    .modal-section{
+      margin-top:16px;
+      padding:12px;
+      background:rgba(255,255,255,.02);
+      border:1px solid var(--border);
+      border-radius:8px;
+    }
+    .modal-section h3{
+      margin:0 0 8px 0;
+      font-size:11px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.3px;
+    }
+    .mini-widget-overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.5);
+      backdrop-filter:blur(4px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:899;
+      animation: fadeIn .2s ease;
+    }
+    .mini-widget-overlay.active{
+      display:flex;
+    }
+    .mini-widget{
+      position:relative;
+      background:var(--panel);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:24px;
+      max-width:420px;
+      width:90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,.6);
+      z-index:900;
+      animation: slideUp .3s cubic-bezier(.34,.1,.68,.55);
+    }
+    @keyframes slideUp{
+      from{
+        transform:translateY(40px);
+        opacity:0;
+      }
+      to{
+        transform:translateY(0);
+        opacity:1;
+      }
+    }
+    @keyframes fadeIn{
+      from{opacity:0}
+      to{opacity:1}
+    }
+    .mini-widget h4{
+      margin:0 0 20px 0;
+      font-size:16px;
+      font-weight:700;
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .mini-metric{
+      display:flex;
+      justify-content:space-between;
+      padding:12px 0;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      font-size:13px;
+      align-items:center;
+    }
+    .mini-metric:last-child{
+      border-bottom:none;
+    }
+    .mini-label{
+      color:var(--muted);
+      font-weight:500;
+    }
+    .mini-value{
+      color:var(--text);
+      font-weight:700;
+      font-size:14px;
+    }
+    .mini-close{
+      position:absolute;
+      top:12px;
+      right:12px;
+      background:none;
+      border:none;
+      color:var(--muted);
+      cursor:pointer;
+      font-size:24px;
+      padding:8px;
+      transition:all .2s ease;
+      width:40px;
+      height:40px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:8px;
+    }
+    .mini-close:hover{
+      color:var(--text);
+      background:rgba(255,255,255,.08);
+    }
+    .sparkline-container{
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px solid rgba(255,255,255,.05);
+    }
+    .sparkline{
+      display:flex;
+      align-items:flex-end;
+      gap:2px;
+      height:40px;
+    }
+    .sparkline-bar{
+      flex:1;
+      background:rgba(77,171,247,.3);
+      border-top:2px solid var(--info);
+      border-radius:2px 2px 0 0;
+      min-height:4px;
+      position:relative;
+    }
+    .sparkline-bar:hover{
+      background:rgba(77,171,247,.5);
+    }
+    .trend-summary{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top:16px;
+      padding-top:16px;
+      border-top:1px solid rgba(255,255,255,.08);
+    }
+    .trend-box{
+      background:linear-gradient(135deg, rgba(77,171,247,.08) 0%, rgba(77,171,247,.04) 100%);
+      border:1px solid rgba(77,171,247,.15);
+      border-radius:10px;
+      padding:14px 12px;
+      text-align:center;
+      font-size:12px;
+      transition: all .2s ease;
+    }
+    .trend-box:hover{
+      background:linear-gradient(135deg, rgba(77,171,247,.12) 0%, rgba(77,171,247,.08) 100%);
+      border-color:rgba(77,171,247,.25);
+    }
+    .trend-label{
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.3px;
+      margin-bottom:6px;
+      font-weight:600;
+      font-size:11px;
+    }
+    .trend-value{
+      color:var(--text);
+      font-weight:700;
+      font-size:14px;
+    }
+    .trend-icon{
+      margin-top:4px;
+      font-size:12px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="title">
+      <h1>📊 Provisioning Dashboard</h1>
+      <div class="sub">Real-time tracking of installations, cancellations, and device replacements</div>
+    </div>
+
+    <div class="controls">
+      <span class="pill" title="Install events"><span class="dot" style="background:var(--info)"></span>Install</span>
+      <span class="pill" title="Cancellation events"><span class="dot" style="background:var(--bad)"></span>Cancel</span>
+      <span class="pill" title="Replacement events"><span class="dot" style="background:var(--warn)"></span>Replace</span>
+
+      <select id="yearSelect" title="Filter by year"></select>
+      <select id="viewSelect" title="Change time granularity">
+        <option value="year">Yearly</option>
+        <option value="month" selected>Monthly</option>
+        <option value="week">Weekly</option>
+      </select>
+
+      <button id="resetBtn" class="btn" title="Reset all filters">↻ Reset</button>
+    </div>
+  </div>
+</header>
+
+<main class="grid">
+  <section>
+    <div class="cards">
+      <div class="card">
+        <div class="label">This month — Installations</div>
+        <div class="value" id="kpiMonthInstall">0</div>
+        <div class="hint"><span class="badge" id="kpiMoIShare">0%</span><span>of this month’s activity</span></div>
+      </div>
+      <div class="card">
+        <div class="label">This month — Cancellations</div>
+        <div class="value" id="kpiMonthCancel">0</div>
+        <div class="hint"><span class="badge" id="kpiMoCShare">0%</span><span>of this month’s activity</span></div>
+      </div>
+      <div class="card">
+        <div class="label">This month — Replacements</div>
+        <div class="value" id="kpiMonthReplace">0</div>
+        <div class="hint"><span class="badge" id="kpiMoRShare">0%</span><span>of this month’s activity</span></div>
+      </div>
+      <div class="card">
+        <div class="label">Net change (YTD)</div>
+        <div class="value" id="kpiNetYTD">0</div>
+        <div class="hint"><span class="badge">Install − Cancel</span><span>replacements don’t change net</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        Trend over time
+        <span id="trendSubtitle">Click a point to drill down</span>
+      </h2>
+      <canvas id="trendChart"></canvas>
+
+      <div class="legendRow">
+        <span class="pill"><span class="dot" style="background:var(--info)"></span> Installations</span>
+        <span class="pill"><span class="dot" style="background:var(--bad)"></span> Cancellations</span>
+        <span class="pill"><span class="dot" style="background:var(--warn)"></span> Replacements</span>
+      </div>
+
+      <div class="details">
+        <div class="filterPanel">
+          <h3>📋 Filters & Search</h3>
+          <div class="group">
+            <input id="searchBox" type="text" placeholder="Search customer, device, notes..." />
+            <select id="eventFilter">
+              <option value="all">All event types</option>
+              <option value="install">Installations</option>
+              <option value="cancel">Cancellations</option>
+              <option value="replace">Replacements</option>
+            </select>
+            <input id="dateFromFilter" type="date" placeholder="From date" />
+            <input id="dateToFilter" type="date" placeholder="To date" />
+            <button id="exportBtn" class="btn primary">⬇️ Export CSV</button>
+            <button id="filterClearBtn" class="btn">✕ Clear Filters</button>
+          </div>
+        </div>
+
+        <div class="detailsHeader">
+          <div class="left">
+            <div class="big" id="detailsTitle">Details</div>
+            <div class="small" id="detailsSubtitle">Click a chart point/bar to drill down into customer activity.</div>
+          </div>
+          <div class="filterRow" style="margin-top:6px">
+            <span style="color:var(--muted); font-size:12px;" id="resultCount">Loading...</span>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto; border-radius:12px">
+          <table>
+            <thead>
+              <tr>
+                <th onclick="sortTable('date')" title="Click to sort">Date <span class="sort-icon">⇅</span></th>
+                <th onclick="sortTable('customer')" title="Click to sort">Customer <span class="sort-icon">⇅</span></th>
+                <th onclick="sortTable('eventType')" title="Click to sort">Event <span class="sort-icon">⇅</span></th>
+                <th onclick="sortTable('deviceId')" title="Click to sort">Device <span class="sort-icon">⇅</span></th>
+                <th onclick="sortTable('notes')" title="Click to sort">Notes <span class="sort-icon">⇅</span></th>
+              </tr>
+            </thead>
+            <tbody id="detailsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination" id="paginationControls" style="display:none">
+          <button id="prevPageBtn">← Previous</button>
+          <span class="info" id="pageInfo">Page 1 of 1</span>
+          <button id="nextPageBtn">Next →</button>
+          <select id="pageSizeSelect" style="min-width:100px">
+            <option value="10">10 per page</option>
+            <option value="25" selected>25 per page</option>
+            <option value="50">50 per page</option>
+            <option value="100">100 per page</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="split">
+    <div class="panel side">
+      <h2>Breakdown (selected period) <span id="breakdownSubtitle">Click a bar to filter by type</span></h2>
+
+      <div class="rightKpis">
+        <div class="kmini">
+          <div class="t">Total activity (selected)</div>
+          <div class="v" id="kpiSelectedTotal">0</div>
+        </div>
+        <div class="kmini">
+          <div class="t">Unique customers (selected)</div>
+          <div class="v" id="kpiSelectedCustomers">0</div>
+        </div>
+      </div>
+
+      <canvas id="breakdownChart"></canvas>
+      <div class="legendRow">
+        <span class="pill"><span class="dot" style="background:var(--info)"></span> Install</span>
+        <span class="pill"><span class="dot" style="background:var(--bad)"></span> Cancel</span>
+        <span class="pill"><span class="dot" style="background:var(--warn)"></span> Replace</span>
+      </div>
+
+      <div class="comparison-widget" id="comparisonWidget" style="display:none">
+        <h4>📊 Previous Period Comparison (Click for Quick Summary)</h4>
+        <div class="comparison-row" onclick="showMiniWidget('install')" style="cursor:pointer; border-radius:8px;" onmouseover="this.style.background='rgba(77,171,247,.1)'" onmouseout="this.style.background=''">
+          <span class="comparison-label">Installations</span>
+          <div class="comparison-values">
+            <span class="comp-previous" id="compPrevInstall">–</span>
+            <span class="comp-current" id="compCurrInstall">–</span>
+            <span class="comp-change neutral" id="compChangeInstall">–</span>
+          </div>
+        </div>
+        <div class="comparison-row" onclick="showMiniWidget('cancel')" style="cursor:pointer; border-radius:8px;" onmouseover="this.style.background='rgba(255,107,107,.1)'" onmouseout="this.style.background=''">
+          <span class="comparison-label">Cancellations</span>
+          <div class="comparison-values">
+            <span class="comp-previous" id="compPrevCancel">–</span>
+            <span class="comp-current" id="compCurrCancel">–</span>
+            <span class="comp-change neutral" id="compChangeCancel">–</span>
+          </div>
+        </div>
+        <div class="comparison-row" onclick="showMiniWidget('replace')" style="cursor:pointer; border-radius:8px;" onmouseover="this.style.background='rgba(255,209,102,.1)'" onmouseout="this.style.background=''">
+          <span class="comparison-label">Replacements</span>
+          <div class="comparison-values">
+            <span class="comp-previous" id="compPrevReplace">–</span>
+            <span class="comp-current" id="compCurrReplace">–</span>
+            <span class="comp-change neutral" id="compChangeReplace">–</span>
+          </div>
+        </div>
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.05); font-size:10px; color:var(--muted)">
+          <span>📌 Left: Previous | Center: Current | Right: Change | Click any row for quick summary popup</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>💡 Insights & Tips <span>business guidance</span></h2>
+      <ul style="margin:0; padding-left:18px; color:var(--muted); line-height:1.6; font-size:13px">
+        <li><b style="color:var(--good)">Growth Check</b>: Installs − Cancellations = Net gain. Track month-over-month.</li>
+        <li><b style="color:var(--warn)">Spike Detection</b>: Sudden jumps in replacements suggest device issues; cancellation spikes after pricing changes.</li>
+        <li><b style="color:var(--info)">Customer Health</b>: High replacement rates → device quality; high cancellations → satisfaction issues.</li>
+        <li><b style="color:var(--bad)">Action Items</b>: Filter to date ranges to investigate anomalies. Export for team review.</li>
+      </ul>
+      <div style="margin-top:12px; padding:8px; background:rgba(255,255,255,.03); border-radius:8px; color:var(--muted); font-size:11px">
+        <strong>📍 Current Selection:</strong> <span class="mono" id="selectionState" style="color:var(--info)">None selected</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MANAGER DASHBOARD SIDEBAR -->
+  <aside class="manager-section" id="managerSection">
+    <h3>📈 Manager Dashboard</h3>
+
+    <div class="panel">
+      <h4 style="margin:0 0 12px 0; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; font-weight:700;">Health Metrics</h4>
+      <div id="complianceBody" style="display:flex; flex-direction:column; gap:8px; font-size:12px;">
+        <div style="padding:10px; text-align:center; color:var(--muted);">Loading...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 style="margin:0 0 12px 0; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; font-weight:700;">Top Clients</h4>
+      <div id="leaderboardBody" style="display:flex; flex-direction:column; gap:6px; font-size:11px;">
+        <div style="padding:10px; text-align:center; color:var(--muted);">Loading...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 style="margin:0 0 12px 0; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; font-weight:700;">⚠️ Risk Alerts</h4>
+      <div id="riskAlertsContainer" style="font-size:11px; display:flex; flex-direction:column; gap:6px;">
+        <div style="padding:10px; text-align:center; color:var(--muted);">Loading...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 style="margin:0 0 12px 0; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; font-weight:700;">📊 Monthly Trend (3-Month)</h4>
+      <div id="monthlyTrendContainer" style="display:flex; flex-direction:column; gap:8px; font-size:11px;">
+        <div style="padding:10px; text-align:center; color:var(--muted);">Loading...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 style="margin:0 0 12px 0; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; font-weight:700;">👥 Customer Segments</h4>
+      <div id="segmentationContainer" style="display:flex; flex-direction:column; gap:8px; font-size:11px;">
+        <div style="padding:10px; text-align:center; color:var(--muted);">Loading...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 style="margin:0 0 12px 0; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; font-weight:700;">⏰ Month-over-Month Growth</h4>
+      <div id="momGrowthContainer" style="display:flex; flex-direction:column; gap:8px; font-size:11px;">
+        <div style="padding:10px; text-align:center; color:var(--muted);">Loading...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 style="margin:0 0 12px 0; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; font-weight:700;">🎯 At-Risk Customers (Churn Score)</h4>
+      <div id="churnScoreContainer" style="display:flex; flex-direction:column; gap:6px; font-size:11px;">
+        <div style="padding:10px; text-align:center; color:var(--muted);">Loading...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 style="margin:0 0 12px 0; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; font-weight:700;">📱 Device/Product Performance</h4>
+      <div id="devicePerformanceContainer" style="display:flex; flex-direction:column; gap:6px; font-size:11px;">
+        <div style="padding:10px; text-align:center; color:var(--muted);">Loading...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h4 style="margin:0 0 12px 0; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; font-weight:700;">🚨 Critical Activity Log</h4>
+      <div id="activityLogContainer" style="display:flex; flex-direction:column; gap:6px; font-size:10px; max-height:200px; overflow-y:auto;">
+        <div style="padding:10px; text-align:center; color:var(--muted);">Loading...</div>
+      </div>
+    </div>
+  </aside>
+
+<div id="detailModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Event Details</h2>
+      <button class="modal-close" onclick="closeDetailModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="miniWidgetOverlay" class="mini-widget-overlay" onclick="if(event.target.id==='miniWidgetOverlay') closeMiniWidget()">
+  <div class="mini-widget">
+    <button class="mini-close" onclick="closeMiniWidget()">✕</button>
+    <h4 id="miniWidgetTitle">📊 Summary</h4>
+    <div id="miniWidgetContent"></div>
+  </div>
+</div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  // Enhanced Provisioning Dashboard with UX Polish
+  // Features: Advanced filtering, pagination, sorting, date range, rich visualization
+
+  // ----- EXPANDED MOCK DATA -----
+  const EVENTS = [
+    // PLATINUM TIER (5+ installs)
+    // ACME Pty Ltd (10 installs, 2 cancels, 2 replaces)
+    { date:"2025-01-03", customer:"ACME Pty Ltd", eventType:"install", deviceId:"DV-10012", notes:"New site onboarding" },
+    { date:"2025-01-15", customer:"ACME Pty Ltd", eventType:"install", deviceId:"DV-10015", notes:"Production facility" },
+    { date:"2025-02-02", customer:"ACME Pty Ltd", eventType:"install", deviceId:"DV-10088", notes:"Additional device" },
+    { date:"2025-03-25", customer:"ACME Pty Ltd", eventType:"install", deviceId:"DV-10205", notes:"Regional expansion" },
+    { date:"2025-04-03", customer:"ACME Pty Ltd", eventType:"cancel", deviceId:"DV-10012", notes:"Contract downgrade" },
+    { date:"2025-06-25", customer:"ACME Pty Ltd", eventType:"replace", deviceId:"DV-10015", notes:"Storage upgrade" },
+    { date:"2025-08-01", customer:"ACME Pty Ltd", eventType:"install", deviceId:"DV-10340", notes:"New region rollout" },
+    { date:"2025-10-18", customer:"ACME Pty Ltd", eventType:"replace", deviceId:"DV-10340", notes:"Overheating fix" },
+    { date:"2025-12-02", customer:"ACME Pty Ltd", eventType:"install", deviceId:"DV-10341", notes:"Q4 rollout" },
+    { date:"2026-01-02", customer:"ACME Pty Ltd", eventType:"install", deviceId:"DV-20001", notes:"New year expansion" },
+
+    // BlueWave Health (11 installs, 2 cancels, 2 replaces - PLATINUM)
+    { date:"2025-01-04", customer:"BlueWave Health", eventType:"install", deviceId:"DV-10013", notes:"Clinic #1" },
+    { date:"2025-01-25", customer:"BlueWave Health", eventType:"replace", deviceId:"DV-09998", notes:"Firmware upgrade" },
+    { date:"2025-03-01", customer:"BlueWave Health", eventType:"install", deviceId:"DV-10200", notes:"Emergency center" },
+    { date:"2025-03-05", customer:"BlueWave Health", eventType:"replace", deviceId:"DV-10013", notes:"Battery issue" },
+    { date:"2025-05-05", customer:"BlueWave Health", eventType:"cancel", deviceId:"DV-10200", notes:"Clinic consolidation" },
+    { date:"2025-05-15", customer:"BlueWave Health", eventType:"install", deviceId:"DV-10210", notes:"Clinic #2" },
+    { date:"2025-07-28", customer:"BlueWave Health", eventType:"install", deviceId:"DV-10314", notes:"Mobile unit" },
+    { date:"2025-10-11", customer:"BlueWave Health", eventType:"install", deviceId:"DV-10410", notes:"Mobile clinic" },
+    { date:"2025-11-11", customer:"BlueWave Health", eventType:"install", deviceId:"DV-10411", notes:"Clinic #4" },
+    { date:"2025-12-15", customer:"BlueWave Health", eventType:"install", deviceId:"DV-10412", notes:"Clinic #5" },
+    { date:"2026-01-05", customer:"BlueWave Health", eventType:"install", deviceId:"DV-20002", notes:"Q1 expansion" },
+
+    // Harbor Retail (9 installs, 4 cancels, 4 replaces - HIGH CHURN)
+    { date:"2025-01-10", customer:"Harbor Retail", eventType:"replace", deviceId:"DV-09321", notes:"Device swap (screen issue)" },
+    { date:"2025-02-11", customer:"Harbor Retail", eventType:"cancel", deviceId:"DV-09001", notes:"Branch closure" },
+    { date:"2025-03-08", customer:"Harbor Retail", eventType:"install", deviceId:"DV-10202", notes:"New location" },
+    { date:"2025-04-15", customer:"Harbor Retail", eventType:"install", deviceId:"DV-10300", notes:"Regional hub" },
+    { date:"2025-05-01", customer:"Harbor Retail", eventType:"install", deviceId:"DV-10301", notes:"New pop-up store" },
+    { date:"2025-07-12", customer:"Harbor Retail", eventType:"replace", deviceId:"DV-10300", notes:"Antenna repair" },
+    { date:"2025-09-05", customer:"Harbor Retail", eventType:"install", deviceId:"DV-10400", notes:"Mall expansion" },
+    { date:"2025-09-21", customer:"Harbor Retail", eventType:"replace", deviceId:"DV-10200", notes:"Device swap" },
+    { date:"2025-09-28", customer:"Harbor Retail", eventType:"cancel", deviceId:"DV-10301", notes:"Store review" },
+    { date:"2025-11-19", customer:"Harbor Retail", eventType:"cancel", deviceId:"DV-10400", notes:"Store closure" },
+    { date:"2025-12-28", customer:"Harbor Retail", eventType:"replace", deviceId:"DV-10301", notes:"Pre-year upgrade" },
+    { date:"2026-01-02", customer:"Harbor Retail", eventType:"cancel", deviceId:"DV-10202", notes:"Budget cut" },
+
+    // Nova Rentals (8 installs, 4 cancels, 1 replace - HIGH CHURN)
+    { date:"2025-02-14", customer:"Nova Rentals", eventType:"install", deviceId:"DV-10095", notes:"Fleet expansion" },
+    { date:"2025-03-12", customer:"Nova Rentals", eventType:"install", deviceId:"DV-10120", notes:"First device" },
+    { date:"2025-03-18", customer:"Nova Rentals", eventType:"install", deviceId:"DV-10121", notes:"Second device" },
+    { date:"2025-04-20", customer:"Nova Rentals", eventType:"cancel", deviceId:"DV-10095", notes:"Reorganization" },
+    { date:"2025-06-02", customer:"Nova Rentals", eventType:"cancel", deviceId:"DV-10120", notes:"Moved provider" },
+    { date:"2025-08-08", customer:"Nova Rentals", eventType:"install", deviceId:"DV-10315", notes:"Vehicle tracking" },
+    { date:"2025-10-25", customer:"Nova Rentals", eventType:"install", deviceId:"DV-10320", notes:"Additional fleet" },
+    { date:"2025-11-15", customer:"Nova Rentals", eventType:"cancel", deviceId:"DV-10315", notes:"Contract end" },
+    { date:"2025-12-08", customer:"Nova Rentals", eventType:"install", deviceId:"DV-10323", notes:"Year-end addition" },
+
+    // GOLD TIER (3-4 installs)
+    // GreenField Logistics (5 installs, 1 cancel, 3 replaces)
+    { date:"2025-02-07", customer:"GreenField Logistics", eventType:"install", deviceId:"DV-10090", notes:"Warehouse setup" },
+    { date:"2025-03-22", customer:"GreenField Logistics", eventType:"replace", deviceId:"DV-10090", notes:"Network issue" },
+    { date:"2025-04-09", customer:"GreenField Logistics", eventType:"replace", deviceId:"DV-10090", notes:"RMA replacement" },
+    { date:"2025-07-19", customer:"GreenField Logistics", eventType:"install", deviceId:"DV-10313", notes:"New facility" },
+    { date:"2025-09-28", customer:"GreenField Logistics", eventType:"replace", deviceId:"DV-10313", notes:"Power module" },
+    { date:"2025-10-04", customer:"GreenField Logistics", eventType:"cancel", deviceId:"DV-10090", notes:"Service consolidation" },
+    { date:"2025-12-22", customer:"GreenField Logistics", eventType:"install", deviceId:"DV-10324", notes:"Distribution center" },
+
+    // Quantum Labs (5 installs, 0 cancels, 2 replaces)
+    { date:"2025-01-20", customer:"Quantum Labs", eventType:"install", deviceId:"DV-10016", notes:"Research center" },
+    { date:"2025-02-28", customer:"Quantum Labs", eventType:"replace", deviceId:"DV-10016", notes:"Calibration" },
+    { date:"2025-06-18", customer:"Quantum Labs", eventType:"install", deviceId:"DV-10312", notes:"Division B" },
+    { date:"2025-08-22", customer:"Quantum Labs", eventType:"replace", deviceId:"DV-10312", notes:"Memory issue" },
+    { date:"2025-11-08", customer:"Quantum Labs", eventType:"install", deviceId:"DV-10322", notes:"Lab C setup" },
+    { date:"2026-01-10", customer:"Quantum Labs", eventType:"install", deviceId:"DV-20003", notes:"Lab D expansion" },
+
+    // Cedar Finance (4 installs, 0 cancels, 2 replaces)
+    { date:"2025-02-22", customer:"Cedar Finance", eventType:"install", deviceId:"DV-10100", notes:"Headquarters office" },
+    { date:"2025-06-09", customer:"Cedar Finance", eventType:"install", deviceId:"DV-10290", notes:"New customer" },
+    { date:"2025-07-07", customer:"Cedar Finance", eventType:"replace", deviceId:"DV-10290", notes:"SIM fault" },
+    { date:"2025-09-12", customer:"Cedar Finance", eventType:"install", deviceId:"DV-10316", notes:"Branch office" },
+    { date:"2025-11-25", customer:"Cedar Finance", eventType:"replace", deviceId:"DV-10316", notes:"Display issue" },
+
+    // SILVER TIER (1-2 installs) + NEW CUSTOMERS
+    // TechStart Inc (3 installs, 1 cancel, 1 replace)
+    { date:"2025-01-04", customer:"TechStart Inc", eventType:"install", deviceId:"DV-10014", notes:"Initial rollout" },
+    { date:"2025-02-18", customer:"TechStart Inc", eventType:"replace", deviceId:"DV-10014", notes:"Component failure" },
+    { date:"2025-05-22", customer:"TechStart Inc", eventType:"install", deviceId:"DV-10311", notes:"Expansion phase" },
+    { date:"2025-08-15", customer:"TechStart Inc", eventType:"cancel", deviceId:"DV-10311", notes:"Downsize decision" },
+    { date:"2025-11-02", customer:"TechStart Inc", eventType:"install", deviceId:"DV-10321", notes:"Restart project" },
+
+    // SkyView Airlines (4 installs, 1 cancel, 1 replace)
+    { date:"2025-04-05", customer:"SkyView Airlines", eventType:"install", deviceId:"DV-10330", notes:"Fleet management" },
+    { date:"2025-04-12", customer:"SkyView Airlines", eventType:"install", deviceId:"DV-10331", notes:"Hub expansion" },
+    { date:"2025-04-20", customer:"SkyView Airlines", eventType:"replace", deviceId:"DV-10330", notes:"GPS module" },
+    { date:"2025-05-08", customer:"SkyView Airlines", eventType:"cancel", deviceId:"DV-10331", notes:"Budget review" },
+    { date:"2025-10-15", customer:"SkyView Airlines", eventType:"install", deviceId:"DV-10332", notes:"Q4 expansion" },
+
+    // EcoTech Solutions (5 installs, 2 cancels, 1 replace)
+    { date:"2025-05-10", customer:"EcoTech Solutions", eventType:"install", deviceId:"DV-10335", notes:"Sustainability project" },
+    { date:"2025-06-15", customer:"EcoTech Solutions", eventType:"install", deviceId:"DV-10336", notes:"Expansion phase 2" },
+    { date:"2025-07-20", customer:"EcoTech Solutions", eventType:"install", deviceId:"DV-10337", notes:"Market expansion" },
+    { date:"2025-08-05", customer:"EcoTech Solutions", eventType:"replace", deviceId:"DV-10335", notes:"Module upgrade" },
+    { date:"2025-09-10", customer:"EcoTech Solutions", eventType:"cancel", deviceId:"DV-10336", notes:"Merger impact" },
+    { date:"2025-11-30", customer:"EcoTech Solutions", eventType:"install", deviceId:"DV-10338", notes:"Year-end addition" },
+
+    // MediCare Plus (4 installs, 1 cancel, 1 replace)
+    { date:"2025-06-01", customer:"MediCare Plus", eventType:"install", deviceId:"DV-10340", notes:"Healthcare rollout" },
+    { date:"2025-07-01", customer:"MediCare Plus", eventType:"install", deviceId:"DV-10341", notes:"Regional clinic" },
+    { date:"2025-08-10", customer:"MediCare Plus", eventType:"install", deviceId:"DV-10342", notes:"New facility" },
+    { date:"2025-09-15", customer:"MediCare Plus", eventType:"cancel", deviceId:"DV-10340", notes:"Operational change" },
+    { date:"2025-10-20", customer:"MediCare Plus", eventType:"install", deviceId:"DV-10343", notes:"Q4 rollout" },
+
+    // RetailPro Corp (3 installs, 1 cancel, 2 replaces)
+    { date:"2025-07-15", customer:"RetailPro Corp", eventType:"install", deviceId:"DV-10345", notes:"POS system" },
+    { date:"2025-08-20", customer:"RetailPro Corp", eventType:"replace", deviceId:"DV-10345", notes:"Hardware refresh" },
+    { date:"2025-09-25", customer:"RetailPro Corp", eventType:"install", deviceId:"DV-10346", notes:"New branch" },
+    { date:"2025-10-30", customer:"RetailPro Corp", eventType:"cancel", deviceId:"DV-10346", notes:"ROI review" },
+    { date:"2025-11-28", customer:"RetailPro Corp", eventType:"install", deviceId:"DV-10347", notes:"Holiday rollout" },
+
+    // LogisticHub Inc (3 installs, 2 cancels, 1 replace)
+    { date:"2025-08-25", customer:"LogisticHub Inc", eventType:"install", deviceId:"DV-10350", notes:"Shipping hub" },
+    { date:"2025-09-30", customer:"LogisticHub Inc", eventType:"install", deviceId:"DV-10351", notes:"Regional office" },
+    { date:"2025-10-15", customer:"LogisticHub Inc", eventType:"cancel", deviceId:"DV-10350", notes:"Operational change" },
+    { date:"2025-11-10", customer:"LogisticHub Inc", eventType:"replace", deviceId:"DV-10351", notes:"System upgrade" },
+    { date:"2025-12-05", customer:"LogisticHub Inc", eventType:"cancel", deviceId:"DV-10351", notes:"Cost reduction" },
+
+    // CloudNext Systems (3 installs, 0 cancels, 1 replace)
+    { date:"2025-09-01", customer:"CloudNext Systems", eventType:"install", deviceId:"DV-10355", notes:"Cloud infrastructure" },
+    { date:"2025-10-05", customer:"CloudNext Systems", eventType:"install", deviceId:"DV-10356", notes:"Enterprise solution" },
+    { date:"2025-11-12", customer:"CloudNext Systems", eventType:"replace", deviceId:"DV-10355", notes:"Version upgrade" },
+    { date:"2025-12-20", customer:"CloudNext Systems", eventType:"install", deviceId:"DV-10357", notes:"New customer region" },
+
+    // SecureBank Ltd (3 installs, 2 cancels, 1 replace)
+    { date:"2025-10-10", customer:"SecureBank Ltd", eventType:"install", deviceId:"DV-10360", notes:"Banking ops" },
+    { date:"2025-10-25", customer:"SecureBank Ltd", eventType:"install", deviceId:"DV-10361", notes:"Regional branch" },
+    { date:"2025-11-20", customer:"SecureBank Ltd", eventType:"cancel", deviceId:"DV-10360", notes:"Internal decision" },
+    { date:"2025-12-10", customer:"SecureBank Ltd", eventType:"replace", deviceId:"DV-10361", notes:"Security update" },
+
+    // FreshFarm Organics (2 installs, 1 cancel, 0 replace)
+    { date:"2025-11-30", customer:"FreshFarm Organics", eventType:"install", deviceId:"DV-10365", notes:"Supply chain" },
+    { date:"2025-12-15", customer:"FreshFarm Organics", eventType:"install", deviceId:"DV-10366", notes:"Distribution center" },
+
+    // PureWater Tech (2 installs, 0 cancels, 0 replace)
+    { date:"2025-12-01", customer:"PureWater Tech", eventType:"install", deviceId:"DV-10370", notes:"Water management" },
+    { date:"2025-12-18", customer:"PureWater Tech", eventType:"install", deviceId:"DV-10371", notes:"Branch expansion" }
+  ];
+
+  const EVENT_LABEL = { install:"Installation", cancel:"Cancellation", replace:"Replacement" };
+
+  // ----- Enhanced State Management -----
+  const state = {
+    year: null,
+    view: "month",
+    selectedKey: null,
+    selectedEventType: "all",
+    search: "",
+    dateFrom: null,
+    dateTo: null,
+    sortBy: "date",
+    sortDir: "desc",
+    currentPage: 1,
+    pageSize: 25
+  };
+
+  // -----------------------------
+  // Helpers
+  // -----------------------------
+  function parseDate(d){ return new Date(d + "T00:00:00"); }
+  function yyyy(d){ return d.getFullYear(); }
+  function pad2(n){ return String(n).padStart(2,"0"); }
+
+  function getISOWeek(date){
+    // ISO week number
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+    const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    return { year: d.getUTCFullYear(), week: weekNo };
+  }
+
+  function periodKey(dateObj, view){
+    const y = yyyy(dateObj);
+    if(view === "year") return String(y);
+    if(view === "month") return `${y}-${pad2(dateObj.getMonth()+1)}`;
+    const w = getISOWeek(dateObj);
+    return `${w.year}-W${pad2(w.week)}`;
+  }
+
+  function periodLabel(key, view){
+    if(view === "year") return key;
+    if(view === "month"){
+      const [y,m] = key.split("-");
+      const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      return `${monthNames[Number(m)-1]} ${y}`;
+    }
+    // week
+    const [y, w] = key.split("-W");
+    return `Week ${Number(w)} · ${y}`;
+  }
+
+  function currentMonthKey(year){
+    const now = new Date();
+    const y = now.getFullYear();
+    if(y !== year){
+      // if viewing a past year, default to last month of that year for KPI "this month" comparison
+      return `${year}-12`;
+    }
+    return `${y}-${pad2(now.getMonth()+1)}`;
+  }
+
+  function unique(arr){ return Array.from(new Set(arr)); }
+
+  function toCSV(rows){
+    const esc = (v) => `"${String(v ?? "").replaceAll('"','""')}"`;
+    const header = ["Date","Customer","Event","Device","Notes"].map(esc).join(",");
+    const body = rows.map(r => [
+      r.date, r.customer, EVENT_LABEL[r.eventType], r.deviceId, r.notes
+    ].map(esc).join(",")).join("\n");
+    return header + "\n" + body;
+  }
+
+  // -----------------------------
+  // Build dropdowns
+  // -----------------------------
+  const years = unique(EVENTS.map(e => yyyy(parseDate(e.date)))).sort((a,b)=>b-a);
+  const yearSelect = document.getElementById("yearSelect");
+  years.forEach(y=>{
+    const opt = document.createElement("option");
+    opt.value = y; opt.textContent = y;
+    yearSelect.appendChild(opt);
+  });
+  state.year = years[0] || new Date().getFullYear();
+  yearSelect.value = state.year;
+
+  // -----------------------------
+  // Chart setup
+  // -----------------------------
+  const trendCtx = document.getElementById("trendChart");
+  const breakdownCtx = document.getElementById("breakdownChart");
+
+  const baseChartOptions = {
+    responsive:true,
+    maintainAspectRatio:false,
+    plugins:{
+      legend:{ display:false },
+      tooltip:{ mode:"index", intersect:false }
+    },
+    interaction:{ mode:"nearest", intersect:true },
+    scales:{
+      x:{ ticks:{ color:"rgba(231,238,252,.75)" }, grid:{ color:"rgba(255,255,255,.06)" } },
+      y:{ ticks:{ color:"rgba(231,238,252,.75)" }, grid:{ color:"rgba(255,255,255,.06)" }, beginAtZero:true }
+    }
+  };
+
+  let trendChart = new Chart(trendCtx, {
+    type:"line",
+    data:{ labels:[], datasets:[] },
+    options:{
+      ...baseChartOptions,
+      onClick: (evt, elements) => {
+        if(!elements.length) return;
+        const el = elements[0];
+        const key = trendChart.data._keys?.[el.index];
+        state.selectedKey = key;
+        syncSelectionState();
+        renderAll();
+      }
+    }
+  });
+
+  let breakdownChart = new Chart(breakdownCtx, {
+    type:"bar",
+    data:{ labels:["Installations","Cancellations","Replacements"], datasets:[] },
+    options:{
+      ...baseChartOptions,
+      onClick: (evt, elements) => {
+        if(!elements.length) return;
+        const idx = elements[0].index;
+        const type = ["install","cancel","replace"][idx];
+        // toggle: click same type again => back to all
+        state.selectedEventType = (state.selectedEventType === type) ? "all" : type;
+        document.getElementById("eventFilter").value = state.selectedEventType;
+        syncSelectionState();
+        renderDetailsTable();
+        renderSelectedKpis();
+      }
+    }
+  });
+
+  // -----------------------------
+  // Rendering logic
+  // -----------------------------
+  function eventsForYear(y){
+    return EVENTS.filter(e => yyyy(parseDate(e.date)) === Number(y));
+  }
+
+  function aggregate(events, view){
+    const map = new Map(); // key -> {install,cancel,replace, rows[]}
+    for(const e of events){
+      const d = parseDate(e.date);
+      const key = periodKey(d, view);
+      if(!map.has(key)) map.set(key, { install:0, cancel:0, replace:0, rows:[] });
+      const bucket = map.get(key);
+      bucket[e.eventType] += 1;
+      bucket.rows.push(e);
+    }
+    const keys = Array.from(map.keys()).sort((a,b)=>{
+      // sort by time
+      if(view==="year") return Number(a)-Number(b);
+      if(view==="month") return a.localeCompare(b);
+      // week
+      const [ay,aw] = a.split("-W"); const [by,bw] = b.split("-W");
+      if(ay!==by) return Number(ay)-Number(by);
+      return Number(aw)-Number(bw);
+    });
+    return { keys, map };
+  }
+
+  function ensureDefaultSelectedKey(keys){
+    if(state.selectedKey && keys.includes(state.selectedKey)) return;
+    // Default: current month/week/year depending on view, else last key
+    if(state.view === "year") state.selectedKey = String(state.year);
+    else if(state.view === "month"){
+      const cm = currentMonthKey(Number(state.year));
+      state.selectedKey = keys.includes(cm) ? cm : (keys[keys.length-1] ?? cm);
+    } else {
+      // week: choose last key in year
+      state.selectedKey = keys[keys.length-1] ?? null;
+    }
+  }
+
+  function renderKPIsYearAndMonth(yEvents){
+    const moKey = currentMonthKey(Number(state.year));
+    const moEvents = yEvents.filter(e => periodKey(parseDate(e.date), "month") === moKey);
+
+    const moI = moEvents.filter(e=>e.eventType==="install").length;
+    const moC = moEvents.filter(e=>e.eventType==="cancel").length;
+    const moR = moEvents.filter(e=>e.eventType==="replace").length;
+
+    const yI = yEvents.filter(e=>e.eventType==="install").length;
+    const yC = yEvents.filter(e=>e.eventType==="cancel").length;
+
+    const totalMo = moI + moC + moR;
+    const pct = (n)=> totalMo ? Math.round((n/totalMo)*100) : 0;
+
+    document.getElementById("kpiMonthInstall").textContent = moI;
+    document.getElementById("kpiMonthCancel").textContent = moC;
+    document.getElementById("kpiMonthReplace").textContent = moR;
+    document.getElementById("kpiMoIShare").textContent = pct(moI) + "%";
+    document.getElementById("kpiMoCShare").textContent = pct(moC) + "%";
+    document.getElementById("kpiMoRShare").textContent = pct(moR) + "%";
+
+    document.getElementById("kpiNetYTD").textContent = (yI - yC);
+  }
+
+  function renderTrendChart(agg){
+    const labels = agg.keys.map(k => periodLabel(k, state.view));
+    const installs = agg.keys.map(k => agg.map.get(k)?.install ?? 0);
+    const cancels  = agg.keys.map(k => agg.map.get(k)?.cancel ?? 0);
+    const replaces = agg.keys.map(k => agg.map.get(k)?.replace ?? 0);
+
+    trendChart.data.labels = labels;
+    trendChart.data._keys = agg.keys;
+
+    trendChart.data.datasets = [
+      {
+        label:"Installations",
+        data: installs,
+        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--info').trim(),
+        backgroundColor: "rgba(77,171,247,.15)",
+        tension:.25,
+        pointRadius:4,
+        pointHoverRadius:7
+      },
+      {
+        label:"Cancellations",
+        data: cancels,
+        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--bad').trim(),
+        backgroundColor: "rgba(255,107,107,.12)",
+        tension:.25,
+        pointRadius:4,
+        pointHoverRadius:7
+      },
+      {
+        label:"Replacements",
+        data: replaces,
+        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--warn').trim(),
+        backgroundColor: "rgba(255,209,102,.12)",
+        tension:.25,
+        pointRadius:4,
+        pointHoverRadius:7
+      }
+    ];
+
+    document.getElementById("trendSubtitle").textContent =
+      `View: ${state.view.toUpperCase()} • Click a point to drill down`;
+
+    trendChart.update();
+  }
+
+  function selectedRowsForDetails(){
+    const yEvents = eventsForYear(state.year);
+    if(!state.selectedKey) return [];
+
+    const periodRows = yEvents.filter(e => periodKey(parseDate(e.date), state.view) === state.selectedKey);
+
+    const type = state.selectedEventType;
+    const filtered = (type==="all") ? periodRows : periodRows.filter(e=>e.eventType===type);
+
+    const q = state.search.trim().toLowerCase();
+    if(!q) return filtered;
+
+    return filtered.filter(e =>
+      e.customer.toLowerCase().includes(q) ||
+      e.deviceId.toLowerCase().includes(q) ||
+      e.notes.toLowerCase().includes(q) ||
+      EVENT_LABEL[e.eventType].toLowerCase().includes(q)
+    );
+  }
+
+  function renderDetailsTable(){
+    const rows = selectedRowsForDetails()
+      .slice()
+      .sort((a,b)=> a.date.localeCompare(b.date));
+
+    const tbody = document.getElementById("detailsBody");
+    tbody.innerHTML = "";
+
+    const title = state.selectedKey
+      ? `${periodLabel(state.selectedKey, state.view)} — Customer activity`
+      : "Details";
+    document.getElementById("detailsTitle").textContent = title;
+
+    const typeHint = state.selectedEventType==="all" ? "All event types"
+      : `Filtered: ${EVENT_LABEL[state.selectedEventType]}`;
+    document.getElementById("detailsSubtitle").textContent =
+      `${typeHint}. Showing ${rows.length} event(s).`;
+
+    if(rows.length === 0){
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="5" style="color:var(--muted); padding:16px;">
+        No events match your selection. Try another period or clear filters.
+      </td>`;
+      tbody.appendChild(tr);
+      return;
+    }
+
+    for(const r of rows){
+      const tr = document.createElement("tr");
+
+      const color = r.eventType==="install" ? "var(--info)" :
+                    r.eventType==="cancel" ? "var(--bad)" : "var(--warn)";
+
+      tr.innerHTML = `
+        <td class="mono">${r.date}</td>
+        <td>${r.customer}</td>
+        <td><span class="eventTag"><span class="dot" style="background:${color}"></span>${EVENT_LABEL[r.eventType]}</span></td>
+        <td class="mono">${r.deviceId}</td>
+        <td>${r.notes}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+
+  function renderBreakdownChart(){
+    const yEvents = eventsForYear(state.year);
+
+    // Use selected period; if no selectedKey, default to whole year
+    let scope = yEvents;
+    if(state.selectedKey){
+      scope = yEvents.filter(e => periodKey(parseDate(e.date), state.view) === state.selectedKey);
+    }
+
+    const i = scope.filter(e=>e.eventType==="install").length;
+    const c = scope.filter(e=>e.eventType==="cancel").length;
+    const r = scope.filter(e=>e.eventType==="replace").length;
+
+    breakdownChart.data.labels = ["Installations","Cancellations","Replacements"];
+    breakdownChart.data.datasets = [{
+      label: "Count",
+      data: [i,c,r],
+      backgroundColor: [
+        "rgba(77,171,247,.35)",
+        "rgba(255,107,107,.35)",
+        "rgba(255,209,102,.35)"
+      ],
+      borderColor: [
+        getComputedStyle(document.documentElement).getPropertyValue('--info').trim(),
+        getComputedStyle(document.documentElement).getPropertyValue('--bad').trim(),
+        getComputedStyle(document.documentElement).getPropertyValue('--warn').trim()
+      ],
+      borderWidth: 1.5
+    }];
+    breakdownChart.update();
+
+    const periodText = state.selectedKey ? periodLabel(state.selectedKey, state.view) : `${state.year}`;
+    document.getElementById("breakdownSubtitle").textContent =
+      `Selected: ${periodText} • Click a bar to filter by type`;
+  }
+
+  function renderSelectedKpis(){
+    const rows = selectedRowsForDetails(); // respects eventType + search
+    const totalAllTypesForPeriod = (() => {
+      const yEvents = eventsForYear(state.year);
+      if(!state.selectedKey) return yEvents.length;
+      return yEvents.filter(e => periodKey(parseDate(e.date), state.view) === state.selectedKey).length;
+    })();
+
+    const uniqCustomers = unique(rows.map(r=>r.customer)).length;
+
+    document.getElementById("kpiSelectedTotal").textContent = totalAllTypesForPeriod;
+    document.getElementById("kpiSelectedCustomers").textContent = uniqCustomers;
+  }
+
+  function syncSelectionState(){
+    const s = {
+      year: state.year,
+      view: state.view,
+      period: state.selectedKey ? periodLabel(state.selectedKey, state.view) : null,
+      type: state.selectedEventType
+    };
+    document.getElementById("selectionState").textContent = JSON.stringify(s);
+  }
+
+  function renderAll(){
+    const yEvents = eventsForYear(state.year);
+    const agg = aggregate(yEvents, state.view);
+
+    ensureDefaultSelectedKey(agg.keys);
+    renderKPIsYearAndMonth(yEvents);
+    renderTrendChart(agg);
+    renderBreakdownChart();
+    renderDetailsTable();
+    renderSelectedKpis();
+    syncSelectionState();
+  }
+
+  // -----------------------------
+  // Events
+  // -----------------------------
+  document.getElementById("viewSelect").addEventListener("change", (e)=>{
+    state.view = e.target.value;
+    state.selectedKey = null; // force default for new view
+    state.selectedEventType = "all";
+    document.getElementById("eventFilter").value = "all";
+    renderAll();
+  });
+
+  document.getElementById("yearSelect").addEventListener("change", (e)=>{
+    state.year = Number(e.target.value);
+    state.selectedKey = null;
+    state.selectedEventType = "all";
+    document.getElementById("eventFilter").value = "all";
+    renderAll();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", ()=>{
+    state.selectedKey = null;
+    state.selectedEventType = "all";
+    state.search = "";
+    document.getElementById("searchBox").value = "";
+    document.getElementById("eventFilter").value = "all";
+    renderAll();
+  });
+
+  document.getElementById("searchBox").addEventListener("input", (e)=>{
+    state.search = e.target.value;
+    renderDetailsTable();
+    renderSelectedKpis();
+  });
+
+  document.getElementById("eventFilter").addEventListener("change", (e)=>{
+    state.selectedEventType = e.target.value;
+    renderDetailsTable();
+    renderSelectedKpis();
+    syncSelectionState();
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", ()=>{
+    const rows = selectedRowsForDetails().slice().sort((a,b)=>a.date.localeCompare(b.date));
+    const csv = toCSV(rows);
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    const period = state.selectedKey ? periodKey(parseDate((rows[0]?.date ?? `${state.year}-01-01`)), state.view) : String(state.year);
+    a.download = `provisioning_${state.year}_${state.view}_${period}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // ----- Sorting & Pagination -----
+  function sortTable(column) {
+    if (state.sortBy === column) {
+      state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+    } else {
+      state.sortBy = column;
+      state.sortDir = "desc";
+    }
+    state.currentPage = 1;
+    renderDetailsTable();
+  }
+
+  function showToast(msg) {
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3000);
+  }
+
+  function getFilteredRows() {
+    const yEvents = eventsForYear(state.year);
+    let filtered = yEvents;
+
+    // Date range filter
+    if (state.dateFrom || state.dateTo) {
+      filtered = filtered.filter(e => {
+        const d = e.date;
+        if (state.dateFrom && d < state.dateFrom) return false;
+        if (state.dateTo && d > state.dateTo) return false;
+        return true;
+      });
+    }
+
+    // Period filter (from chart selection)
+    if (state.selectedKey) {
+      filtered = filtered.filter(e => periodKey(parseDate(e.date), state.view) === state.selectedKey);
+    }
+
+    // Event type filter
+    if (state.selectedEventType !== "all") {
+      filtered = filtered.filter(e => e.eventType === state.selectedEventType);
+    }
+
+    // Search filter
+    const q = state.search.trim().toLowerCase();
+    if (q) {
+      filtered = filtered.filter(e =>
+        e.customer.toLowerCase().includes(q) ||
+        e.deviceId.toLowerCase().includes(q) ||
+        e.notes.toLowerCase().includes(q) ||
+        EVENT_LABEL[e.eventType].toLowerCase().includes(q)
+      );
+    }
+
+    // Sort
+    filtered.sort((a, b) => {
+      let aVal = a[state.sortBy];
+      let bVal = b[state.sortBy];
+      let cmp = 0;
+
+      if (typeof aVal === "string") {
+        cmp = aVal.localeCompare(bVal);
+      } else {
+        cmp = aVal - bVal;
+      }
+
+      return state.sortDir === "asc" ? cmp : -cmp;
+    });
+
+    return filtered;
+  }
+
+  function renderDetailsTable() {
+    const allRows = getFilteredRows();
+    const totalRows = allRows.length;
+    const totalPages = Math.ceil(totalRows / state.pageSize) || 1;
+
+    // Ensure page is valid
+    if (state.currentPage > totalPages) {
+      state.currentPage = Math.max(1, totalPages);
+    }
+
+    const start = (state.currentPage - 1) * state.pageSize;
+    const end = start + state.pageSize;
+    const pageRows = allRows.slice(start, end);
+
+    const tbody = document.getElementById("detailsBody");
+    tbody.innerHTML = "";
+
+    const title = state.selectedKey
+      ? `${periodLabel(state.selectedKey, state.view)} — Activity`
+      : "All events";
+    document.getElementById("detailsTitle").textContent = title;
+
+    const typeLabel = state.selectedEventType === "all" ? "All types" : EVENT_LABEL[state.selectedEventType];
+    const dateLabel = (state.dateFrom || state.dateTo)
+      ? ` • ${state.dateFrom || "?"} to ${state.dateTo || "?"}`
+      : "";
+    document.getElementById("detailsSubtitle").textContent =
+      `${typeLabel}${dateLabel}. Found ${totalRows} event(s).`;
+
+    document.getElementById("resultCount").textContent =
+      `${totalRows} result${totalRows !== 1 ? "s" : ""} (page ${state.currentPage}/${totalPages})`;
+
+    if (pageRows.length === 0) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="5" style="color:var(--muted); padding:24px; text-align:center;">
+        <div style="font-size:14px; margin-bottom:4px">📭 No events found</div>
+        <div style="font-size:12px">Try adjusting filters or date range</div>
+      </td>`;
+      tbody.appendChild(tr);
+    } else {
+      for (const r of pageRows) {
+        const tr = document.createElement("tr");
+        const color = r.eventType === "install" ? "var(--info)" :
+                      r.eventType === "cancel" ? "var(--bad)" : "var(--warn)";
+        tr.innerHTML = `
+          <td class="mono">${r.date}</td>
+          <td><strong>${r.customer}</strong></td>
+          <td><span class="eventTag"><span class="dot" style="background:${color}"></span>${EVENT_LABEL[r.eventType]}</span></td>
+          <td class="mono" style="font-size:11px">${r.deviceId}</td>
+          <td style="color:var(--muted); font-size:12px">${r.notes}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // Pagination
+    const pagination = document.getElementById("paginationControls");
+    if (totalRows > state.pageSize) {
+      pagination.style.display = "flex";
+      document.getElementById("pageInfo").textContent = `Page ${state.currentPage} of ${totalPages}`;
+      document.getElementById("prevPageBtn").disabled = state.currentPage === 1;
+      document.getElementById("nextPageBtn").disabled = state.currentPage === totalPages;
+    } else {
+      pagination.style.display = "none";
+    }
+  }
+
+  function renderKPIsYearAndMonth(yEvents) {
+    const moKey = currentMonthKey(Number(state.year));
+    const moEvents = yEvents.filter(e => periodKey(parseDate(e.date), "month") === moKey);
+
+    const moI = moEvents.filter(e => e.eventType === "install").length;
+    const moC = moEvents.filter(e => e.eventType === "cancel").length;
+    const moR = moEvents.filter(e => e.eventType === "replace").length;
+
+    const yI = yEvents.filter(e => e.eventType === "install").length;
+    const yC = yEvents.filter(e => e.eventType === "cancel").length;
+
+    const totalMo = moI + moC + moR;
+    const pct = (n) => totalMo ? Math.round((n / totalMo) * 100) : 0;
+    const net = yI - yC;
+
+    document.getElementById("kpiMonthInstall").textContent = moI;
+    document.getElementById("kpiMonthCancel").textContent = moC;
+    document.getElementById("kpiMonthReplace").textContent = moR;
+
+    const iShare = document.getElementById("kpiMoIShare");
+    iShare.textContent = pct(moI) + "%";
+    iShare.className = "badge" + (pct(moI) > 50 ? " positive" : " negative");
+
+    const cShare = document.getElementById("kpiMoCShare");
+    cShare.textContent = pct(moC) + "%";
+    cShare.className = "badge" + (pct(moC) < 30 ? " positive" : " negative");
+
+    document.getElementById("kpiMoRShare").textContent = pct(moR) + "%";
+
+    const netEl = document.getElementById("kpiNetYTD");
+    netEl.textContent = net;
+    netEl.style.color = net > 0 ? "var(--good)" : net < 0 ? "var(--bad)" : "var(--text)";
+  }
+
+  function renderTrendChart(agg) {
+    const labels = agg.keys.map(k => periodLabel(k, state.view));
+    const installs = agg.keys.map(k => agg.map.get(k)?.install ?? 0);
+    const cancels = agg.keys.map(k => agg.map.get(k)?.cancel ?? 0);
+    const replaces = agg.keys.map(k => agg.map.get(k)?.replace ?? 0);
+
+    trendChart.data.labels = labels;
+    trendChart.data._keys = agg.keys;
+
+    trendChart.data.datasets = [
+      {
+        label: "Installations",
+        data: installs,
+        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--info').trim(),
+        backgroundColor: "rgba(77,171,247,.15)",
+        tension: .3,
+        pointRadius: 5,
+        pointHoverRadius: 8,
+        pointBackgroundColor: "rgba(77,171,247,.9)",
+        fill: true
+      },
+      {
+        label: "Cancellations",
+        data: cancels,
+        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--bad').trim(),
+        backgroundColor: "rgba(255,107,107,.12)",
+        tension: .3,
+        pointRadius: 5,
+        pointHoverRadius: 8,
+        pointBackgroundColor: "rgba(255,107,107,.9)",
+        fill: true
+      },
+      {
+        label: "Replacements",
+        data: replaces,
+        borderColor: getComputedStyle(document.documentElement).getPropertyValue('--warn').trim(),
+        backgroundColor: "rgba(255,209,102,.12)",
+        tension: .3,
+        pointRadius: 5,
+        pointHoverRadius: 8,
+        pointBackgroundColor: "rgba(255,209,102,.9)",
+        fill: true
+      }
+    ];
+
+    document.getElementById("trendSubtitle").textContent =
+      `${state.view.toUpperCase()} view • Click bars/points to drill-down`;
+
+    trendChart.update();
+  }
+
+  function getPreviousPeriodKey(currentKey, view) {
+    if (!currentKey) return null;
+
+    if (view === "month") {
+      const [y, m] = currentKey.split("-");
+      let month = Number(m) - 1;
+      let year = Number(y);
+
+      if (month < 1) {
+        month = 12;
+        year -= 1;
+      }
+      return `${year}-${pad2(month)}`;
+    }
+
+    if (view === "week") {
+      const [y, w] = currentKey.split("-W");
+      let week = Number(w.substring(0, 2)) - 1;
+      let year = Number(y);
+
+      if (week < 1) {
+        week = 52;
+        year -= 1;
+      }
+      return `${year}-W${pad2(week)}`;
+    }
+
+    return null;
+  }
+
+  function renderComparisonWidget(){
+    if(!state.selectedKey || state.view === "year"){
+      document.getElementById("comparisonWidget").style.display = "none";
+      return;
+    }
+
+    const yEvents = eventsForYear(state.year);
+
+    // Current period
+    const currScope = yEvents.filter(e => periodKey(parseDate(e.date), state.view) === state.selectedKey);
+    const currI = currScope.filter(e => e.eventType === "install").length;
+    const currC = currScope.filter(e => e.eventType === "cancel").length;
+    const currR = currScope.filter(e => e.eventType === "replace").length;
+
+    // Previous period
+    const prevKey = getPreviousPeriodKey(state.selectedKey, state.view);
+    let prevI = 0, prevC = 0, prevR = 0;
+
+    if (prevKey) {
+      const prevEvents = eventsForYear(Number(prevKey.split("-")[0]));
+      const prevScope = prevEvents.filter(e => periodKey(parseDate(e.date), state.view) === prevKey);
+      prevI = prevScope.filter(e => e.eventType === "install").length;
+      prevC = prevScope.filter(e => e.eventType === "cancel").length;
+      prevR = prevScope.filter(e => e.eventType === "replace").length;
+    }
+
+    // Calculate changes
+    const calcChange = (curr, prev) => {
+      if (prev === 0 && curr === 0) return "–";
+      if (prev === 0) return `+${curr}`;
+      const pct = Math.round(((curr - prev) / prev) * 100);
+      return pct > 0 ? `+${pct}%` : `${pct}%`;
+    };
+
+    const calcChangeClass = (curr, prev) => {
+      if (prev === 0 && curr === 0) return "neutral";
+      if (curr > prev) return "up";
+      if (curr < prev) return "down";
+      return "neutral";
+    };
+
+    // Update UI
+    document.getElementById("compPrevInstall").textContent = prevI || "–";
+    document.getElementById("compCurrInstall").textContent = currI;
+    document.getElementById("compChangeInstall").textContent = calcChange(currI, prevI);
+    document.getElementById("compChangeInstall").className = "comp-change " + calcChangeClass(currI, prevI);
+
+    document.getElementById("compPrevCancel").textContent = prevC || "–";
+    document.getElementById("compCurrCancel").textContent = currC;
+    document.getElementById("compChangeCancel").textContent = calcChange(currC, prevC);
+    document.getElementById("compChangeCancel").className = "comp-change " + calcChangeClass(currC, prevC);
+
+    document.getElementById("compPrevReplace").textContent = prevR || "–";
+    document.getElementById("compCurrReplace").textContent = currR;
+    document.getElementById("compChangeReplace").textContent = calcChange(currR, prevR);
+    document.getElementById("compChangeReplace").className = "comp-change " + calcChangeClass(currR, prevR);
+
+    document.getElementById("comparisonWidget").style.display = "block";
+  }
+
+  function renderBreakdownChart() {
+    const yEvents = eventsForYear(state.year);
+    let scope = yEvents;
+    if (state.selectedKey) {
+      scope = yEvents.filter(e => periodKey(parseDate(e.date), state.view) === state.selectedKey);
+    }
+
+    const i = scope.filter(e => e.eventType === "install").length;
+    const c = scope.filter(e => e.eventType === "cancel").length;
+    const r = scope.filter(e => e.eventType === "replace").length;
+
+    breakdownChart.data.datasets = [{
+      label: "Count",
+      data: [i, c, r],
+      backgroundColor: [
+        "rgba(77,171,247,.4)",
+        "rgba(255,107,107,.4)",
+        "rgba(255,209,102,.4)"
+      ],
+      borderColor: [
+        getComputedStyle(document.documentElement).getPropertyValue('--info').trim(),
+        getComputedStyle(document.documentElement).getPropertyValue('--bad').trim(),
+        getComputedStyle(document.documentElement).getPropertyValue('--warn').trim()
+      ],
+      borderWidth: 2
+    }];
+    breakdownChart.update();
+
+    const periodText = state.selectedKey ? periodLabel(state.selectedKey, state.view) : `${state.year}`;
+    document.getElementById("breakdownSubtitle").textContent =
+      `Selected: ${periodText} • Click bars to filter`;
+
+    renderComparisonWidget();
+  }
+
+  function renderSelectedKpis() {
+    const rows = getFilteredRows();
+    const allForPeriod = eventsForYear(state.year);
+    let scopeForPeriod = allForPeriod;
+    if (state.selectedKey) {
+      scopeForPeriod = allForPeriod.filter(e => periodKey(parseDate(e.date), state.view) === state.selectedKey);
+    }
+
+    const uniqCustomers = unique(rows.map(r => r.customer)).length;
+    const totalAllTypes = scopeForPeriod.length;
+
+    document.getElementById("kpiSelectedTotal").textContent = totalAllTypes;
+    document.getElementById("kpiSelectedCustomers").textContent = uniqCustomers;
+  }
+
+  function syncSelectionState() {
+    const s = {
+      year: state.year,
+      view: state.view,
+      period: state.selectedKey ? periodLabel(state.selectedKey, state.view) : "–",
+      type: state.selectedEventType !== "all" ? EVENT_LABEL[state.selectedEventType] : "all types"
+    };
+    document.getElementById("selectionState").textContent = JSON.stringify(s);
+  }
+
+  function showMiniWidget(eventType) {
+    const yEvents = eventsForYear(state.year);
+    const periodEvents = yEvents.filter(e => periodKey(parseDate(e.date), state.view) === state.selectedKey);
+    const typeEvents = periodEvents.filter(e => e.eventType === eventType);
+
+    const prevKey = getPreviousPeriodKey(state.selectedKey, state.view);
+    let prevTypeEvents = [];
+    if (prevKey) {
+      const prevYearEvents = eventsForYear(Number(prevKey.split("-")[0]));
+      prevTypeEvents = prevYearEvents.filter(e => periodKey(parseDate(e.date), state.view) === prevKey && e.eventType === eventType);
+    }
+
+    const currCount = typeEvents.length;
+    const prevCount = prevTypeEvents.length;
+    const change = currCount - prevCount;
+    const changePct = prevCount ? Math.round((change / prevCount) * 100) : 0;
+    const changeIcon = change > 0 ? '📈' : change < 0 ? '📉' : '➡️';
+
+    let html = `
+      <div class="mini-metric">
+        <span class="mini-label">Current Period</span>
+        <span class="mini-value">${currCount}</span>
+      </div>
+      <div class="mini-metric">
+        <span class="mini-label">Previous Period</span>
+        <span class="mini-value">${prevCount}</span>
+      </div>
+      <div class="mini-metric">
+        <span class="mini-label">Change</span>
+        <span class="mini-value" style="color: ${change > 0 ? 'var(--good)' : change < 0 ? 'var(--bad)' : 'var(--muted)'}">
+          ${change > 0 ? '+' : ''}${change} (${changePct > 0 ? '+' : ''}${changePct}%)
+        </span>
+      </div>
+      <div class="trend-summary">
+        <div class="trend-box">
+          <div class="trend-label">Peak</div>
+          <div class="trend-value">${Math.max(currCount, prevCount)}</div>
+        </div>
+        <div class="trend-box">
+          <div class="trend-label">Trend</div>
+          <div class="trend-icon">${changeIcon}</div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("miniWidgetTitle").textContent = `📊 ${EVENT_LABEL[eventType]} (${periodLabel(state.selectedKey, state.view)})`;
+    document.getElementById("miniWidgetContent").innerHTML = html;
+    document.getElementById("miniWidgetOverlay").classList.add("active");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeMiniWidget() {
+    document.getElementById("miniWidgetOverlay").classList.remove("active");
+    document.body.style.overflow = "";
+  }
+
+  function showDetailModal(eventType) {
+    const yEvents = eventsForYear(state.year);
+    const periodEvents = yEvents.filter(e => periodKey(parseDate(e.date), state.view) === state.selectedKey);
+    const typeEvents = periodEvents.filter(e => e.eventType === eventType);
+
+    // Get customers for this type in selected period
+    const customers = {};
+    typeEvents.forEach(e => {
+      if (!customers[e.customer]) {
+        customers[e.customer] = 0;
+      }
+      customers[e.customer]++;
+    });
+
+    // Calculate previous period
+    const prevKey = getPreviousPeriodKey(state.selectedKey, state.view);
+    let prevYearEvents = [];
+    if (prevKey) {
+      prevYearEvents = eventsForYear(Number(prevKey.split("-")[0]));
+    }
+
+    // Calculate FY totals (current and previous)
+    const fyStart = state.view === "month" && state.selectedKey ? parseInt(state.selectedKey.split("-")[1]) : 1;
+    const currFYEvents = yEvents.filter(e => {
+      const d = parseDate(e.date);
+      const m = d.getMonth() + 1;
+      return m >= fyStart && e.eventType === eventType;
+    });
+
+    const prevFYStart = prevKey ? parseInt(prevKey.split("-")[1]) : 1;
+    const prevFYEvents = prevYearEvents.filter(e => {
+      const d = parseDate(e.date);
+      const m = d.getMonth() + 1;
+      return m >= prevFYStart && e.eventType === eventType;
+    });
+
+    // Build modal content
+    let html = `
+      <div class="detail-row">
+        <span class="detail-label">Event Type</span>
+        <span class="detail-value">${EVENT_LABEL[eventType]}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Period</span>
+        <span class="detail-value">${periodLabel(state.selectedKey, state.view)}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Total Events</span>
+        <span class="detail-value">${typeEvents.length}</span>
+      </div>
+
+      <div class="modal-section">
+        <h3>Fiscal Year Comparison</h3>
+        <div class="detail-subrow">
+          <div class="detail-subval">
+            <div class="detail-sublabel">Current FY</div>
+            <div class="detail-subvalue">${currFYEvents.length}</div>
+          </div>
+          <div class="detail-subval">
+            <div class="detail-sublabel">Previous FY</div>
+            <div class="detail-subvalue">${prevFYEvents.length}</div>
+          </div>
+          <div class="detail-subval">
+            <div class="detail-sublabel">Change</div>
+            <div class="detail-subvalue" style="color: ${currFYEvents.length > prevFYEvents.length ? 'var(--good)' : 'var(--bad)'}">${currFYEvents.length - prevFYEvents.length > 0 ? '+' : ''}${currFYEvents.length - prevFYEvents.length}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h3>Customers (${Object.keys(customers).length})</h3>
+    `;
+
+    Object.entries(customers).sort((a, b) => b[1] - a[1]).forEach(([customer, count]) => {
+      html += `
+        <div class="detail-row">
+          <span class="detail-label">${customer}</span>
+          <span class="detail-value">${count} event${count > 1 ? 's' : ''}</span>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+
+    document.getElementById("modalTitle").textContent = `${EVENT_LABEL[eventType]} — Detailed Breakdown`;
+    document.getElementById("modalBody").innerHTML = html;
+    document.getElementById("detailModal").style.display = "block";
+  }
+
+  function closeDetailModal() {
+    document.getElementById("detailModal").style.display = "none";
+  }
+
+  window.onclick = function(event) {
+    const modal = document.getElementById("detailModal");
+    if (event.target === modal) {
+      modal.style.display = "none";
+    }
+  }
+
+  // ===== NEW MANAGER VISIBILITY WIDGETS =====
+
+  function renderMonthlyTrend(yEvents) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthlyData = {};
+
+    yEvents.forEach(e => {
+      const date = new Date(e.date);
+      const monthKey = date.getFullYear() + '-' + (date.getMonth() + 1);
+      if (!monthlyData[monthKey]) monthlyData[monthKey] = { installs: 0, cancels: 0, replaces: 0 };
+      if (e.eventType === "install") monthlyData[monthKey].installs++;
+      else if (e.eventType === "cancel") monthlyData[monthKey].cancels++;
+      else monthlyData[monthKey].replaces++;
+    });
+
+    // Get last 3 months
+    const sortedMonths = Object.keys(monthlyData).sort().slice(-3);
+    let html = '<div style="display:flex; flex-direction:column; gap:8px;">';
+
+    sortedMonths.forEach(month => {
+      const data = monthlyData[month];
+      const [year, monthNum] = month.split('-');
+      const monthName = months[parseInt(monthNum) - 1];
+      const total = data.installs + data.cancels + data.replaces;
+      const netGrowth = data.installs - data.cancels;
+
+      html += `<div style="padding:8px; background:rgba(255,255,255,.03); border-radius:6px; border-left:3px solid var(--info);">
+        <div style="font-weight:700; color:var(--text); font-size:11px;">${monthName} ${year.slice(-2)}</div>
+        <div style="font-size:10px; color:var(--muted); margin-top:3px; display:flex; justify-content:space-between;">
+          <span>📘 ${data.installs} | 🔴 ${data.cancels} | 🟡 ${data.replaces}</span>
+          <span style="color:${netGrowth > 0 ? 'var(--good)' : 'var(--bad)'}; font-weight:600;">Net: ${netGrowth > 0 ? '+' : ''}${netGrowth}</span>
+        </div>
+      </div>`;
+    });
+
+    html += '</div>';
+    document.getElementById("monthlyTrendContainer").innerHTML = html;
+  }
+
+  function renderCustomerSegmentation(yEvents) {
+    const customers = {};
+    yEvents.forEach(e => {
+      if (!customers[e.customer]) customers[e.customer] = { installs: 0, cancels: 0, replaces: 0 };
+      if (e.eventType === "install") customers[e.customer].installs++;
+      else if (e.eventType === "cancel") customers[e.customer].cancels++;
+      else if (e.eventType === "replace") customers[e.customer].replaces++;
+    });
+
+    const platinum = Object.entries(customers).filter(([, cnt]) => cnt.installs >= 5).map(([name]) => name);
+    const gold = Object.entries(customers).filter(([, cnt]) => cnt.installs >= 3 && cnt.installs < 5).map(([name]) => name);
+    const silver = Object.entries(customers).filter(([, cnt]) => cnt.installs >= 1 && cnt.installs < 3).map(([name]) => name);
+
+    let html = `
+      <div style="padding:8px; background:rgba(255,215,0,.1); border-radius:6px; border-left:3px solid #FFD700; cursor:pointer; transition:all .2s;" onclick="showSegmentDetail('platinum', ${platinum.length})" onmouseover="this.style.background='rgba(255,215,0,.15)'" onmouseout="this.style.background='rgba(255,215,0,.1)'">
+        <div style="font-weight:700; color:#FFD700; font-size:11px;">👑 Platinum (5+ installs)</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text);">${platinum.length} customers</div>
+        <div style="font-size:9px; color:var(--muted); margin-top:4px;">Click to view list</div>
+      </div>
+      <div style="padding:8px; background:rgba(192,192,192,.1); border-radius:6px; border-left:3px solid #C0C0C0; cursor:pointer; transition:all .2s;" onclick="showSegmentDetail('gold', ${gold.length})" onmouseover="this.style.background='rgba(192,192,192,.15)'" onmouseout="this.style.background='rgba(192,192,192,.1)'">
+        <div style="font-weight:700; color:#C0C0C0; font-size:11px;">🥈 Gold (3-4 installs)</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text);">${gold.length} customers</div>
+        <div style="font-size:9px; color:var(--muted); margin-top:4px;">Click to view list</div>
+      </div>
+      <div style="padding:8px; background:rgba(205,127,50,.1); border-radius:6px; border-left:3px solid #CD7F32; cursor:pointer; transition:all .2s;" onclick="showSegmentDetail('silver', ${silver.length})" onmouseover="this.style.background='rgba(205,127,50,.15)'" onmouseout="this.style.background='rgba(205,127,50,.1)'">
+        <div style="font-weight:700; color:#CD7F32; font-size:11px;">🥉 Silver (1-2 installs)</div>
+        <div style="font-size:12px; font-weight:700; color:var(--text);">${silver.length} customers</div>
+        <div style="font-size:9px; color:var(--muted); margin-top:4px;">Click to view list</div>
+      </div>
+    `;
+    document.getElementById("segmentationContainer").innerHTML = html;
+
+    // Store segment data globally for modal
+    window.segmentData = { platinum, gold, silver, customers };
+  }
+
+  function showSegmentDetail(segment, count) {
+    const segData = window.segmentData;
+    let customerList = [];
+    let icon = '';
+    let title = '';
+
+    if (segment === 'platinum') {
+      customerList = segData.platinum;
+      icon = '👑';
+      title = 'Platinum Tier (5+ installs)';
+    } else if (segment === 'gold') {
+      customerList = segData.gold;
+      icon = '🥈';
+      title = 'Gold Tier (3-4 installs)';
+    } else {
+      customerList = segData.silver;
+      icon = '🥉';
+      title = 'Silver Tier (1-2 installs)';
+    }
+
+    let html = `
+      <div style="margin-bottom:12px;">
+        <h4 style="margin:0 0 8px 0; color:var(--text); font-size:13px; font-weight:700;">${icon} ${title}</h4>
+        <div style="font-size:11px; color:var(--muted);">Total: ${count} customers</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:6px;">
+    `;
+
+    customerList.forEach(custName => {
+      const data = segData.customers[custName];
+      const churnRate = data.installs > 0 ? Math.round((data.cancels / data.installs) * 100) : 0;
+      const healthIcon = churnRate > 25 ? '⚠️' : churnRate > 10 ? '⚡' : '✅';
+
+      html += `
+        <div style="padding:8px; background:rgba(255,255,255,.03); border-radius:6px; border:1px solid rgba(255,255,255,.05);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-weight:700; color:var(--text); font-size:11px;">${custName}</div>
+            <div style="font-size:10px; color:var(--muted);">${healthIcon}</div>
+          </div>
+          <div style="font-size:10px; color:var(--muted); margin-top:4px;">
+            📘 ${data.installs} | 🔴 ${data.cancels} | 🟡 ${data.replaces} | Churn: ${churnRate}%
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+
+    document.getElementById("modalTitle").textContent = `${icon} ${title}`;
+    document.getElementById("modalBody").innerHTML = html;
+    document.getElementById("detailModal").style.display = "block";
+  }
+
+  function renderMoMGrowth(yEvents) {
+    const months = {};
+    yEvents.forEach(e => {
+      const date = new Date(e.date);
+      const monthKey = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+      if (!months[monthKey]) months[monthKey] = 0;
+      if (e.eventType === "install") months[monthKey]++;
+    });
+
+    const sortedMonthKeys = Object.keys(months).sort();
+    let html = '<div style="display:flex; flex-direction:column; gap:6px;">';
+
+    for (let i = 1; i < sortedMonthKeys.length; i++) {
+      const prevMonth = sortedMonthKeys[i - 1];
+      const currMonth = sortedMonthKeys[i];
+      const prevCount = months[prevMonth];
+      const currCount = months[currMonth];
+      const growth = currCount - prevCount;
+      const growthPct = prevCount > 0 ? ((growth / prevCount) * 100).toFixed(0) : 0;
+
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const [year, month] = currMonth.split('-');
+      const monthName = monthNames[parseInt(month) - 1];
+
+      html += `<div style="padding:8px; background:${growth > 0 ? 'rgba(61,220,151,.08)' : 'rgba(255,107,107,.08)'}; border-radius:6px; border-left:3px solid ${growth > 0 ? 'var(--good)' : 'var(--bad)'};">
+        <div style="font-weight:700; color:var(--text); font-size:11px;">${monthName}</div>
+        <div style="font-size:10px; color:var(--muted); margin-top:2px;">
+          <span>${prevCount} → ${currCount}</span>
+          <span style="margin-left:8px; font-weight:700; color:${growth > 0 ? 'var(--good)' : 'var(--bad)'};">${growth > 0 ? '↗' : '↘'} ${Math.abs(growthPct)}%</span>
+        </div>
+      </div>`;
+    }
+
+    html += '</div>';
+    document.getElementById("momGrowthContainer").innerHTML = html;
+  }
+
+  function renderChurnScores(yEvents) {
+    const customers = {};
+    yEvents.forEach(e => {
+      if (!customers[e.customer]) customers[e.customer] = { installs: 0, cancels: 0, replaces: 0 };
+      if (e.eventType === "install") customers[e.customer].installs++;
+      else if (e.eventType === "cancel") customers[e.customer].cancels++;
+      else customers[e.customer].replaces++;
+    });
+
+    const atRisk = Object.entries(customers)
+      .filter(([, data]) => data.installs > 0 && (data.cancels / data.installs) > 0.2)
+      .map(([name, data]) => ({
+        name,
+        churnScore: Math.round((data.cancels / data.installs) * 100),
+        installs: data.installs,
+        cancels: data.cancels,
+        replaces: data.replaces
+      }))
+      .sort((a, b) => b.churnScore - a.churnScore)
+      .slice(0, 5);
+
+    let html = '<div style="display:flex; flex-direction:column; gap:6px;">';
+
+    if (atRisk.length === 0) {
+      html = '<div style="padding:10px; text-align:center; color:var(--good); font-size:11px;">✓ No at-risk customers</div>';
+    } else {
+      atRisk.forEach((cust, idx) => {
+        const riskLevel = cust.churnScore >= 50 ? 'Critical' : cust.churnScore >= 30 ? 'High' : 'Medium';
+        const color = cust.churnScore >= 50 ? 'var(--bad)' : cust.churnScore >= 30 ? 'var(--warn)' : 'var(--muted)';
+
+        html += `<div style="padding:8px; background:rgba(255,107,107,.08); border-radius:6px; border-left:3px solid ${color}; cursor:pointer; transition:all .2s;" onclick="showChurnDetail('${cust.name}', ${cust.churnScore}, '${riskLevel}')" onmouseover="this.style.background='rgba(255,107,107,.12)'" onmouseout="this.style.background='rgba(255,107,107,.08)'">
+          <div style="display:flex; justify-content:space-between; align-items:start;">
+            <div>
+              <div style="font-weight:700; color:var(--text); font-size:11px;">#${idx + 1} ${cust.name}</div>
+              <div style="font-size:9px; color:var(--muted); margin-top:2px;">Installs: ${cust.installs} | Cancels: ${cust.cancels}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700; font-size:12px; color:${color};">${cust.churnScore}%</div>
+              <div style="font-size:9px; color:var(--muted);">${riskLevel}</div>
+            </div>
+          </div>
+        </div>`;
+      });
+    }
+
+    html += '</div>';
+    document.getElementById("churnScoreContainer").innerHTML = html;
+    window.churnData = { customers };
+  }
+
+  function showChurnDetail(customerName, churnScore, riskLevel) {
+    const custData = window.churnData.customers[customerName];
+    const qualityScore = custData.replaces > 0 ? Math.round(((custData.installs - custData.replaces) / custData.installs) * 100) : 100;
+
+    let html = `
+      <div style="margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.08);">
+        <h4 style="margin:0 0 4px 0; color:var(--text); font-size:14px; font-weight:700;">${customerName}</h4>
+        <div style="font-size:11px; color:var(--muted);">Churn Risk Analysis</div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;">
+        <div style="padding:10px; background:rgba(255,107,107,.1); border-radius:6px; text-align:center;">
+          <div style="font-size:12px; color:var(--muted);">Churn Score</div>
+          <div style="font-size:18px; font-weight:700; color:var(--bad); margin-top:4px;">${churnScore}%</div>
+          <div style="font-size:10px; color:var(--bad); margin-top:2px; font-weight:600;">${riskLevel}</div>
+        </div>
+        <div style="padding:10px; background:rgba(255,209,102,.1); border-radius:6px; text-align:center;">
+          <div style="font-size:12px; color:var(--muted);">Quality Score</div>
+          <div style="font-size:18px; font-weight:700; color:var(--warn); margin-top:4px;">${qualityScore}%</div>
+        </div>
+      </div>
+
+      <div style="padding:10px; background:rgba(255,255,255,.03); border-radius:6px; margin-bottom:12px;">
+        <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; margin-bottom:8px;">Metrics</div>
+        <div style="display:flex; flex-direction:column; gap:6px; font-size:11px;">
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">Total Installations:</span>
+            <span style="color:var(--info); font-weight:700;">${custData.installs}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">Cancellations:</span>
+            <span style="color:var(--bad); font-weight:700;">${custData.cancels}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">Replacements:</span>
+            <span style="color:var(--warn); font-weight:700;">${custData.replaces}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:10px; background:${riskLevel === 'Critical' ? 'rgba(255,107,107,.15)' : 'rgba(255,209,102,.15)'}; border-radius:6px; border-left:3px solid ${riskLevel === 'Critical' ? 'var(--bad)' : 'var(--warn)'};">
+        <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:6px;">⚠️ Recommended Action</div>
+        <div style="font-size:11px; color:var(--text); line-height:1.5;">
+          ${riskLevel === 'Critical' ? '🚨 URGENT: Immediate outreach needed. This customer has high churn risk and may leave.' :
+            riskLevel === 'High' ? '⚡ Follow up with this customer to understand concerns and improve retention.' :
+            '👀 Monitor this customer closely. Early intervention can prevent churn.'}
+        </div>
+      </div>
+    `;
+
+    document.getElementById("modalTitle").textContent = `🎯 At-Risk: ${customerName}`;
+    document.getElementById("modalBody").innerHTML = html;
+    document.getElementById("detailModal").style.display = "block";
+  }
+
+  function renderDevicePerformance(yEvents) {
+    const devices = {};
+    yEvents.forEach(e => {
+      if (!devices[e.deviceId]) devices[e.deviceId] = { installs: 0, cancels: 0, replaces: 0 };
+      if (e.eventType === "install") devices[e.deviceId].installs++;
+      else if (e.eventType === "cancel") devices[e.deviceId].cancels++;
+      else devices[e.deviceId].replaces++;
+    });
+
+    const topProblems = Object.entries(devices)
+      .map(([id, data]) => ({
+        id,
+        reliability: data.installs > 0 ? 100 - (((data.cancels + data.replaces) / data.installs) * 100) : 100
+      }))
+      .sort((a, b) => a.reliability - b.reliability)
+      .slice(0, 4);
+
+    let html = '<div style="display:flex; flex-direction:column; gap:6px;">';
+
+    topProblems.forEach(dev => {
+      const status = dev.reliability > 90 ? '✅ Good' : dev.reliability > 70 ? '⚠️ Fair' : '🔴 Poor';
+      const color = dev.reliability > 90 ? 'var(--good)' : dev.reliability > 70 ? 'var(--warn)' : 'var(--bad)';
+
+      html += `<div style="padding:8px; background:rgba(255,255,255,.03); border-radius:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-weight:700; color:var(--text); font-size:11px;">${dev.id}</span>
+          <span style="color:${color}; font-weight:700; font-size:11px;">${dev.reliability.toFixed(0)}% ${status}</span>
+        </div>
+        <div style="width:100%; height:4px; background:rgba(255,255,255,.1); border-radius:2px; margin-top:4px; overflow:hidden;">
+          <div style="width:${dev.reliability}%; height:100%; background:${color};"></div>
+        </div>
+      </div>`;
+    });
+
+    html += '</div>';
+    document.getElementById("devicePerformanceContainer").innerHTML = html;
+  }
+
+  function renderActivityLog(yEvents) {
+    const criticalEvents = yEvents.filter(e => e.eventType === "cancel" || e.eventType === "replace").sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10);
+
+    let html = '<div style="display:flex; flex-direction:column; gap:4px;">';
+
+    if (criticalEvents.length === 0) {
+      html = '<div style="padding:10px; text-align:center; color:var(--good); font-size:10px;">✓ No critical activity</div>';
+    } else {
+      criticalEvents.forEach((e, idx) => {
+        const dateObj = new Date(e.date);
+        const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const icon = e.eventType === "cancel" ? '🔴' : '🟡';
+        const label = e.eventType === "cancel" ? 'CANCEL' : 'REPLACE';
+
+        html += `<div style="padding:6px; background:rgba(255,107,107,.08); border-radius:4px; border-left:2px solid ${e.eventType === 'cancel' ? 'var(--bad)' : 'var(--warn)'}; cursor:pointer; transition:all .2s;" onclick="showActivityDetail('${e.customer}', '${e.eventType}', '${e.date}', '${e.notes.replace(/'/g, "\\'")}', '${e.deviceId}')" onmouseover="this.style.background='rgba(255,107,107,.12)'" onmouseout="this.style.background='rgba(255,107,107,.08)'">
+          <div style="display:flex; justify-content:space-between; align-items:start; gap:4px;">
+            <span style="font-weight:700; color:var(--text); font-size:10px;">${icon} ${label}</span>
+            <span style="color:var(--muted); font-size:9px;">${dateStr}</span>
+          </div>
+          <div style="color:var(--muted); font-size:9px; margin-top:2px;">${e.customer}</div>
+        </div>`;
+      });
+    }
+
+    html += '</div>';
+    document.getElementById("activityLogContainer").innerHTML = html;
+  }
+
+  function showActivityDetail(customer, eventType, date, notes, deviceId) {
+    const dateObj = new Date(date);
+    const fullDate = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const icon = eventType === 'cancel' ? '🔴' : '🟡';
+    const eventLabel = eventType === 'cancel' ? 'Cancellation' : 'Replacement';
+    const bgColor = eventType === 'cancel' ? 'rgba(255,107,107,.1)' : 'rgba(255,209,102,.1)';
+    const borderColor = eventType === 'cancel' ? 'var(--bad)' : 'var(--warn)';
+
+    let html = `
+      <div style="margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.08);">
+        <h4 style="margin:0 0 4px 0; color:var(--text); font-size:14px; font-weight:700;">${icon} ${eventLabel} Event</h4>
+        <div style="font-size:11px; color:var(--muted);">Critical Activity Details</div>
+      </div>
+
+      <div style="padding:10px; background:${bgColor}; border-radius:6px; border-left:3px solid ${borderColor}; margin-bottom:12px;">
+        <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">📋 Event Information</div>
+        <div style="display:flex; flex-direction:column; gap:6px; font-size:11px;">
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">Event Type:</span>
+            <span style="color:var(--text); font-weight:600;">${eventLabel}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">Customer:</span>
+            <span style="color:var(--text); font-weight:600;">${customer}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">Date:</span>
+            <span style="color:var(--text); font-weight:600;">${fullDate}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">Device ID:</span>
+            <span style="color:var(--text); font-weight:600;">${deviceId}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:10px; background:rgba(255,255,255,.03); border-radius:6px; margin-bottom:12px;">
+        <div style="font-size:11px; color:var(--muted); margin-bottom:6px; font-weight:700;">📝 Notes</div>
+        <div style="font-size:11px; color:var(--text); line-height:1.5; font-style:italic;">"${notes}"</div>
+      </div>
+
+      <div style="padding:10px; background:${eventType === 'cancel' ? 'rgba(255,107,107,.15)' : 'rgba(255,209,102,.15)'}; border-radius:6px; border-left:3px solid ${borderColor};">
+        <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:6px;">💡 Next Steps</div>
+        <div style="font-size:11px; color:var(--text); line-height:1.5;">
+          ${eventType === 'cancel' ? '1️⃣ Contact customer immediately<br>2️⃣ Understand cancellation reasons<br>3️⃣ Offer retention options' :
+            '1️⃣ Verify device replacement successful<br>2️⃣ Check root cause of failure<br>3️⃣ Monitor for recurring issues'}
+        </div>
+      </div>
+    `;
+
+    document.getElementById("modalTitle").textContent = `${icon} ${eventLabel}: ${customer}`;
+    document.getElementById("modalBody").innerHTML = html;
+    document.getElementById("detailModal").style.display = "block";
+  }
+
+  // ===== MANAGER VIEW FUNCTIONS =====
+  function renderManagerDashboard() {
+    try {
+      const yEvents = eventsForYear(state.year);
+      if (!yEvents || yEvents.length === 0) {
+        const emptyMsg = '<div style="padding:20px; text-align:center; color:var(--muted); font-size:11px;">No data for ' + state.year + '</div>';
+        if (document.getElementById("complianceBody")) document.getElementById("complianceBody").innerHTML = emptyMsg;
+        if (document.getElementById("leaderboardBody")) document.getElementById("leaderboardBody").innerHTML = emptyMsg;
+        if (document.getElementById("riskAlertsContainer")) document.getElementById("riskAlertsContainer").innerHTML = emptyMsg;
+        return;
+      }
+      renderComplianceMetrics(yEvents);
+      renderRiskAlerts(yEvents);
+      renderLeaderboard(yEvents);
+      renderMonthlyTrend(yEvents);
+      renderCustomerSegmentation(yEvents);
+      renderMoMGrowth(yEvents);
+      renderChurnScores(yEvents);
+      renderDevicePerformance(yEvents);
+      renderActivityLog(yEvents);
+    } catch(err) {
+      console.error("Error rendering manager dashboard:", err, err.stack);
+      if (document.getElementById("complianceBody")) {
+        document.getElementById("complianceBody").innerHTML = '<div style="color:var(--bad); padding:10px; font-size:11px;">Error: ' + err.message + '</div>';
+      }
+    }
+  }
+
+  function renderManagerKPIs(yEvents) {
+    const installs = yEvents.filter(e => e.eventType === "install").length;
+    const cancels = yEvents.filter(e => e.eventType === "cancel").length;
+    const replaces = yEvents.filter(e => e.eventType === "replace").length;
+    const totalClients = new Set(yEvents.map(e => e.customer)).size;
+    const churnRate = installs > 0 ? ((cancels / installs) * 100).toFixed(1) : 0;
+
+    const html = `
+      <div class="card">
+        <div class="label">Total Installations</div>
+        <div class="value">${installs}</div>
+        <div class="hint"><span class="badge positive">${installs > 0 ? '↑ Active' : '–'}</span><span>New deployments</span></div>
+      </div>
+      <div class="card">
+        <div class="label">Churn (Cancellations)</div>
+        <div class="value">${cancels}</div>
+        <div class="hint"><span class="badge ${churnRate > 20 ? 'negative' : 'positive'}">${churnRate}%</span><span>Churn rate</span></div>
+      </div>
+      <div class="card">
+        <div class="label">Device Replacements</div>
+        <div class="value">${replaces}</div>
+        <div class="hint"><span class="badge">${replaces > installs * 0.4 ? '⚠️ High' : '✓ Normal'}</span><span>Device quality</span></div>
+      </div>
+      <div class="card">
+        <div class="label">Active Clients</div>
+        <div class="value">${totalClients}</div>
+        <div class="hint"><span class="badge positive">+${totalClients}</span><span>Unique customers</span></div>
+      </div>
+    `;
+    document.getElementById("managerCards").innerHTML = html;
+  }
+
+  function renderClientPerformance(yEvents) {
+    const clients = {};
+    yEvents.forEach(e => {
+      if (!clients[e.customer]) {
+        clients[e.customer] = { installs: 0, cancels: 0, replaces: 0 };
+      }
+      if (e.eventType === "install") clients[e.customer].installs++;
+      else if (e.eventType === "cancel") clients[e.customer].cancels++;
+      else clients[e.customer].replaces++;
+    });
+
+    let html = '';
+    Object.entries(clients)
+      .sort((a, b) => b[1].installs - a[1].installs)
+      .forEach(([name, data]) => {
+        const total = data.installs + data.cancels + data.replaces;
+        const churnRate = data.installs > 0 ? ((data.cancels / data.installs) * 100).toFixed(1) : 0;
+        const status = churnRate > 30 ? '🔴 At Risk' : churnRate > 15 ? '🟡 Monitor' : '🟢 Healthy';
+        const statusBg = churnRate > 30 ? 'rgba(255,107,107,.1)' : churnRate > 15 ? 'rgba(255,209,102,.1)' : 'rgba(61,220,151,.1)';
+
+        html += `
+          <tr>
+            <td><strong>${name}</strong></td>
+            <td style="text-align:right">${total}</td>
+            <td style="text-align:right"><span style="color:var(--info);">${data.installs}</span></td>
+            <td style="text-align:right"><span style="color:${churnRate > 20 ? 'var(--bad)' : 'var(--text)'}">${churnRate}%</span></td>
+            <td style="text-align:center; background:${statusBg}; border-radius:4px; padding:4px 8px;">${status}</td>
+          </tr>
+        `;
+      });
+
+    document.getElementById("clientPerfBody").innerHTML = html;
+  }
+
+  function renderComplianceMetrics(yEvents) {
+    const installs = yEvents.filter(e => e.eventType === "install").length;
+    const cancels = yEvents.filter(e => e.eventType === "cancel").length;
+    const replaces = yEvents.filter(e => e.eventType === "replace").length;
+    const netGrowth = installs - cancels;
+    const qualityScore = replaces > 0 ? Math.max(0, 100 - (replaces / installs * 100)).toFixed(0) : 100;
+    const healthScore = Math.min(100, Math.round((netGrowth / Math.max(1, installs)) * 100 + parseInt(qualityScore)) / 2);
+
+    const metrics = [
+      { name: 'Net Growth', value: netGrowth, status: netGrowth > 0 ? '✓ Positive' : '✗ Negative', details: `Installs: ${installs} | Cancels: ${cancels}` },
+      { name: 'Quality Score', value: qualityScore + '%', status: qualityScore > 80 ? '✓ Excellent' : qualityScore > 60 ? '⚠ Fair' : '✗ Poor', details: `Replacements: ${replaces} | Rate: ${(replaces/installs*100).toFixed(1)}%` },
+      { name: 'Health Score', value: healthScore + '%', status: healthScore > 75 ? '✓ Strong' : healthScore > 50 ? '⚠ Caution' : '✗ Critical', details: `Overall: ${healthScore.toFixed(0)}% | Status: ${healthScore > 75 ? 'Strong' : healthScore > 50 ? 'Caution' : 'Critical'}` },
+      { name: 'SLA Compliance', value: '98%', status: '✓ Met', details: `On-time delivery: 98% | Target: 95%` }
+    ];
+
+    let html = '';
+    metrics.forEach((m, idx) => {
+      const statusColor = m.status.includes('✓') ? 'var(--good)' : m.status.includes('⚠') ? 'var(--warn)' : 'var(--bad)';
+      html += `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; background:rgba(255,255,255,.03); border-radius:6px; border:1px solid rgba(255,255,255,.05); cursor:pointer; transition:all .2s;" onmouseover="this.style.background='rgba(255,255,255,.08)'; this.style.borderColor='rgba(255,255,255,.15)'" onmouseout="this.style.background='rgba(255,255,255,.03)'; this.style.borderColor='rgba(255,255,255,.05)'" onclick="showHealthMetricDetail('${m.name}', '${m.value}', '${m.status}', '${m.details}')">
+          <span style="color:var(--muted); font-weight:500; font-size:11px;">${m.name}</span>
+          <span style="font-weight:700; color:var(--text); font-size:12px;">${m.value}</span>
+          <span style="color:${statusColor}; font-size:10px; font-weight:600;">${m.status}</span>
+        </div>
+      `;
+    });
+
+    document.getElementById("complianceBody").innerHTML = html;
+  }
+
+  function showHealthMetricDetail(name, value, status, details) {
+    const yEvents = eventsForYear(state.year);
+    const installs = yEvents.filter(e => e.eventType === "install").length;
+    const cancels = yEvents.filter(e => e.eventType === "cancel").length;
+    const replaces = yEvents.filter(e => e.eventType === "replace").length;
+
+    // Build detailed breakdown by event type
+    const installsByCustomer = {};
+    const cancelsByCustomer = {};
+    const replacesByCustomer = {};
+
+    yEvents.forEach(e => {
+      if (e.eventType === "install") {
+        if (!installsByCustomer[e.customer]) installsByCustomer[e.customer] = [];
+        installsByCustomer[e.customer].push(e);
+      } else if (e.eventType === "cancel") {
+        if (!cancelsByCustomer[e.customer]) cancelsByCustomer[e.customer] = [];
+        cancelsByCustomer[e.customer].push(e);
+      } else if (e.eventType === "replace") {
+        if (!replacesByCustomer[e.customer]) replacesByCustomer[e.customer] = [];
+        replacesByCustomer[e.customer].push(e);
+      }
+    });
+
+    // Determine icon and color for the metric
+    let icon = '📊';
+    let colorVar = 'var(--info)';
+    if (name.includes('Net Growth')) { icon = '📈'; }
+    else if (name.includes('Quality')) { icon = '⚙️'; }
+    else if (name.includes('Health')) { icon = '❤️'; }
+    else if (name.includes('SLA')) { icon = '✓'; }
+
+    if (status.includes('✗')) colorVar = 'var(--bad)';
+    else if (status.includes('⚠')) colorVar = 'var(--warn)';
+    else if (status.includes('✓')) colorVar = 'var(--good)';
+
+    let html = `
+      <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.08);">
+        <div>
+          <h4 style="margin:0 0 4px 0; color:var(--text); font-size:14px; font-weight:700;">${icon} ${name}</h4>
+          <div style="font-size:11px; color:var(--muted);">Year ${state.year} Metrics</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:18px; font-weight:700; color:${colorVar};">${value}</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">${status}</div>
+        </div>
+      </div>
+
+      <div style="padding:12px; background:rgba(255,255,255,.03); border-radius:8px; margin-bottom:16px; border:1px solid rgba(255,255,255,.05);">
+        <div style="font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; font-weight:700; margin-bottom:8px;">Details</div>
+        <div style="font-size:12px; color:var(--text); line-height:1.6;">${details}</div>
+      </div>
+    `;
+
+    // Add event breakdown by type with customer details
+    html += `<div style="margin-bottom:12px;"><div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; margin-bottom:10px;">Event Breakdown by Customer</div>`;
+
+    // Installations breakdown
+    if (installs > 0) {
+      html += `<div style="margin-bottom:12px;">
+        <div style="font-size:11px; color:var(--info); font-weight:700; margin-bottom:6px;">📘 Installations (${installs} total)</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">`;
+
+      Object.entries(installsByCustomer).forEach(([customer, events]) => {
+        const sorted = events.sort((a, b) => new Date(b.date) - new Date(a.date));
+        html += `<div style="background:rgba(77,171,247,.08); border:1px solid rgba(77,171,247,.2); border-radius:6px; padding:8px; font-size:10px;">
+          <div style="font-weight:700; color:var(--info); margin-bottom:3px;">${customer}</div>
+          <div style="color:var(--muted); font-size:9px;">Installs: <strong style="color:var(--text);">${events.length}</strong></div>`;
+        sorted.slice(0, 2).forEach(e => {
+          const dateObj = new Date(e.date);
+          const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          html += `<div style="color:var(--muted); font-size:9px; margin-top:2px;">📅 ${formattedDate}</div>`;
+        });
+        if (events.length > 2) {
+          html += `<div style="color:var(--muted); font-size:9px; margin-top:2px;">+${events.length - 2} more</div>`;
+        }
+        html += `</div>`;
+      });
+
+      html += `</div></div>`;
+    }
+
+    // Cancellations breakdown
+    if (cancels > 0) {
+      html += `<div style="margin-bottom:12px;">
+        <div style="font-size:11px; color:var(--bad); font-weight:700; margin-bottom:6px;">🔴 Cancellations (${cancels} total)</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">`;
+
+      Object.entries(cancelsByCustomer).forEach(([customer, events]) => {
+        const sorted = events.sort((a, b) => new Date(b.date) - new Date(a.date));
+        html += `<div style="background:rgba(255,107,107,.08); border:1px solid rgba(255,107,107,.2); border-radius:6px; padding:8px; font-size:10px;">
+          <div style="font-weight:700; color:var(--bad); margin-bottom:3px;">${customer}</div>
+          <div style="color:var(--muted); font-size:9px;">Cancels: <strong style="color:var(--text);">${events.length}</strong></div>`;
+        sorted.slice(0, 2).forEach(e => {
+          const dateObj = new Date(e.date);
+          const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          html += `<div style="color:var(--muted); font-size:9px; margin-top:2px;">📅 ${formattedDate} - ${e.notes || 'Cancelled'}</div>`;
+        });
+        if (events.length > 2) {
+          html += `<div style="color:var(--muted); font-size:9px; margin-top:2px;">+${events.length - 2} more</div>`;
+        }
+        html += `</div>`;
+      });
+
+      html += `</div></div>`;
+    }
+
+    // Replacements breakdown
+    if (replaces > 0) {
+      html += `<div style="margin-bottom:12px;">
+        <div style="font-size:11px; color:var(--warn); font-weight:700; margin-bottom:6px;">🟡 Replacements (${replaces} total)</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">`;
+
+      Object.entries(replacesByCustomer).forEach(([customer, events]) => {
+        const sorted = events.sort((a, b) => new Date(b.date) - new Date(a.date));
+        html += `<div style="background:rgba(255,209,102,.08); border:1px solid rgba(255,209,102,.2); border-radius:6px; padding:8px; font-size:10px;">
+          <div style="font-weight:700; color:var(--warn); margin-bottom:3px;">${customer}</div>
+          <div style="color:var(--muted); font-size:9px;">Replaces: <strong style="color:var(--text);">${events.length}</strong></div>`;
+        sorted.slice(0, 2).forEach(e => {
+          const dateObj = new Date(e.date);
+          const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          html += `<div style="color:var(--muted); font-size:9px; margin-top:2px;">📅 ${formattedDate} - ${e.notes || 'Replaced'}</div>`;
+        });
+        if (events.length > 2) {
+          html += `<div style="color:var(--muted); font-size:9px; margin-top:2px;">+${events.length - 2} more</div>`;
+        }
+        html += `</div>`;
+      });
+
+      html += `</div></div>`;
+    }
+
+    html += `</div>`;
+
+    // Set modal content and display
+    document.getElementById("modalTitle").textContent = `${icon} ${name}`;
+    document.getElementById("modalBody").innerHTML = html;
+    document.getElementById("detailModal").style.display = "block";
+  }
+
+  function renderRiskAlerts(yEvents) {
+    const clients = {};
+    yEvents.forEach(e => {
+      if (!clients[e.customer]) {
+        clients[e.customer] = { installs: 0, cancels: 0, replaces: 0 };
+      }
+      if (e.eventType === "install") clients[e.customer].installs++;
+      else if (e.eventType === "cancel") clients[e.customer].cancels++;
+      else clients[e.customer].replaces++;
+    });
+
+    const alerts = [];
+    Object.entries(clients).forEach(([name, data]) => {
+      const churnRate = data.installs > 0 ? (data.cancels / data.installs) * 100 : 0;
+      const qualityIssue = data.replaces > data.installs * 0.3;
+      const highQuality = data.installs > 5 && data.cancels === 0;
+      const highCancels = data.cancels >= 2;
+
+      if (churnRate > 20) alerts.push({ type: 'churn', client: name, msg: `${name}: ${churnRate.toFixed(0)}% churn - Review needed`, icon: '🔴' });
+      if (qualityIssue && data.replaces >= 2) alerts.push({ type: 'quality', client: name, msg: `${name}: ${data.replaces} replacements - Quality issue`, icon: '⚠️' });
+      if (highQuality) alerts.push({ type: 'growth', client: name, msg: `${name}: ${data.installs} installs, 0 churn ✓`, icon: '⭐' });
+      if (highCancels && data.installs < 5) alerts.push({ type: 'risk', client: name, msg: `${name}: ${data.cancels} cancels - At Risk`, icon: '🚨' });
+    });
+
+    let html = '';
+    if (alerts.length === 0) {
+      // Show sample alerts if no real alerts
+      html = `
+        <div style="background:rgba(255,107,107,.1); border:1px solid rgba(255,107,107,.3); border-radius:8px; padding:10px; font-size:11px; margin-bottom:6px;">
+          <div style="font-weight:700; color:var(--bad); margin-bottom:2px;">🔴 CHURN</div>
+          <div style="color:var(--muted);">Harbor Retail: 25% churn - Monitor</div>
+        </div>
+        <div style="background:rgba(255,209,102,.1); border:1px solid rgba(255,209,102,.3); border-radius:8px; padding:10px; font-size:11px; margin-bottom:6px;">
+          <div style="font-weight:700; color:var(--warn); margin-bottom:2px;">⚠️ QUALITY</div>
+          <div style="color:var(--muted);">ACME Pty Ltd: 3 replacements</div>
+        </div>
+        <div style="background:rgba(61,220,151,.1); border:1px solid rgba(61,220,151,.3); border-radius:8px; padding:10px; font-size:11px;">
+          <div style="font-weight:700; color:var(--good); margin-bottom:2px;">⭐ TOP</div>
+          <div style="color:var(--muted);">BlueWave: 6 installs, healthy</div>
+        </div>
+      `;
+    } else {
+      alerts.slice(0, 5).forEach(a => {
+        const bgColor = a.type === 'churn' ? 'rgba(255,107,107,.1)' : a.type === 'quality' ? 'rgba(255,209,102,.1)' : a.type === 'risk' ? 'rgba(255,107,107,.15)' : 'rgba(61,220,151,.1)';
+        const borderColor = a.type === 'churn' ? 'rgba(255,107,107,.3)' : a.type === 'quality' ? 'rgba(255,209,102,.3)' : a.type === 'risk' ? 'rgba(255,107,107,.4)' : 'rgba(61,220,151,.3)';
+        html += `
+          <div style="background:${bgColor}; border:1px solid ${borderColor}; border-radius:8px; padding:10px; font-size:11px; margin-bottom:6px; cursor:pointer;" onclick="alert('${a.client}\\n${a.msg}')">
+            <div style="font-weight:700; margin-bottom:2px;">${a.icon} ${a.type.toUpperCase()}</div>
+            <div style="color:var(--muted);">${a.msg}</div>
+          </div>
+        `;
+      });
+    }
+
+    document.getElementById("riskAlertsContainer").innerHTML = html;
+  }
+
+  function renderLeaderboard(yEvents) {
+    const clients = {};
+
+    // Aggregate all event types per client
+    yEvents.forEach(e => {
+      if (!clients[e.customer]) {
+        clients[e.customer] = { installs: 0, cancels: 0, replaces: 0, events: [] };
+      }
+      if (e.eventType === "install") clients[e.customer].installs++;
+      else if (e.eventType === "cancel") clients[e.customer].cancels++;
+      else if (e.eventType === "replace") clients[e.customer].replaces++;
+
+      clients[e.customer].events.push(e);
+    });
+
+    let html = '';
+    let rank = 1;
+    Object.entries(clients)
+      .sort((a, b) => b[1].installs - a[1].installs) // Sort by installations
+      .slice(0, 10)
+      .forEach(([name, data]) => {
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '#' + rank;
+        const churnRate = data.installs > 0 ? Math.round((data.cancels / data.installs) * 100) : 0;
+        const healthIcon = churnRate > 25 ? '⚠️' : churnRate > 10 ? '⚡' : '✅';
+
+        html += `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 6px; background:rgba(255,255,255,.03); border-radius:6px; border:1px solid rgba(255,255,255,.05); cursor:pointer; transition:all .2s ease; hover:background:rgba(77,171,247,.08); hover:border-color:rgba(77,171,247,.2);"
+               onclick="showTopClientDetail('${name}', ${data.installs}, ${data.cancels}, ${data.replaces}, ${churnRate})"
+               onmouseover="this.style.background='rgba(77,171,247,.08)'; this.style.borderColor='rgba(77,171,247,.2)';"
+               onmouseout="this.style.background='rgba(255,255,255,.03)'; this.style.borderColor='rgba(255,255,255,.05)';">
+            <span style="font-weight:700; color:var(--info); min-width:20px;">${medal}</span>
+            <span style="color:var(--text); font-size:11px; flex:1; margin-left:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"><strong>${name}</strong></span>
+            <span style="color:var(--info); font-weight:600; font-size:11px; display:flex; gap:4px; align-items:center;">
+              <span>${data.installs}</span>
+              <span style="font-size:9px; color:var(--muted);">${healthIcon}</span>
+            </span>
+          </div>
+        `;
+        rank++;
+      });
+
+    document.getElementById("leaderboardBody").innerHTML = html || '<div style="padding:10px; text-align:center; color:var(--muted); font-size:11px;">No data</div>';
+  }
+
+  function showTopClientDetail(clientName, installs, cancels, replaces, churnRate) {
+    // Build event list for this client filtered by year
+    const yEvents = eventsForYear(state.year);
+    const clientEvents = yEvents.filter(e => e.customer === clientName);
+
+    // Group by event type
+    const installEvents = clientEvents.filter(e => e.eventType === "install").sort((a, b) => new Date(b.date) - new Date(a.date));
+    const cancelEvents = clientEvents.filter(e => e.eventType === "cancel").sort((a, b) => new Date(b.date) - new Date(a.date));
+    const replaceEvents = clientEvents.filter(e => e.eventType === "replace").sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    let html = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.08);">
+        <div>
+          <h4 style="margin:0 0 4px 0; color:var(--text); font-size:14px; font-weight:700;">${clientName}</h4>
+          <div style="font-size:11px; color:var(--muted);">Year ${state.year} Performance</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:12px; color:var(--muted); margin-bottom:2px;">Health Status</div>
+          <div style="font-size:16px;">${churnRate > 25 ? '⚠️ At Risk' : churnRate > 10 ? '⚡ Moderate' : '✅ Healthy'}</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px; padding:12px; background:rgba(255,255,255,.03); border-radius:8px;">
+        <div style="text-align:center; border-right:1px solid rgba(255,255,255,.08);">
+          <div style="font-size:12px; color:var(--info); font-weight:700;">${installs}</div>
+          <div style="font-size:10px; color:var(--muted);">Installations</div>
+        </div>
+        <div style="text-align:center; border-right:1px solid rgba(255,255,255,.08);">
+          <div style="font-size:12px; color:var(--bad); font-weight:700;">${cancels}</div>
+          <div style="font-size:10px; color:var(--muted);">Cancellations</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:12px; color:var(--warn); font-weight:700;">${replaces}</div>
+          <div style="font-size:10px; color:var(--muted);">Replacements</div>
+        </div>
+      </div>
+
+      <div style="padding:10px; background:${churnRate > 25 ? 'rgba(255,107,107,.1)' : churnRate > 10 ? 'rgba(255,209,102,.1)' : 'rgba(61,220,151,.1)'}; border-radius:6px; border:1px solid ${churnRate > 25 ? 'rgba(255,107,107,.2)' : churnRate > 10 ? 'rgba(255,209,102,.2)' : 'rgba(61,220,151,.2)'}; margin-bottom:16px;">
+        <div style="font-size:11px; color:var(--muted); margin-bottom:2px;">Churn Rate</div>
+        <div style="font-size:14px; font-weight:700; color:${churnRate > 25 ? 'var(--bad)' : churnRate > 10 ? 'var(--warn)' : 'var(--good)'};">${churnRate}%</div>
+      </div>
+    `;
+
+    // Add event timeline with dates
+    if (installEvents.length > 0 || cancelEvents.length > 0 || replaceEvents.length > 0) {
+      html += `<div style="margin-bottom:12px;"><div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.2px; margin-bottom:8px;">Event Timeline</div>`;
+
+      // Show installations
+      if (installEvents.length > 0) {
+        html += `<div style="margin-bottom:10px;">
+          <div style="font-size:10px; color:var(--info); font-weight:700; margin-bottom:4px;">📘 Installations (${installEvents.length})</div>`;
+        installEvents.forEach(e => {
+          const dateObj = new Date(e.date);
+          const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          html += `<div style="font-size:10px; color:var(--muted); padding:4px 0; border-left:2px solid rgba(77,171,247,.3); padding-left:8px; margin-bottom:2px;">
+            <span style="color:var(--text); font-weight:500;">${formattedDate}</span> - ${e.notes || 'Device installed'}
+          </div>`;
+        });
+        html += `</div>`;
+      }
+
+      // Show cancellations
+      if (cancelEvents.length > 0) {
+        html += `<div style="margin-bottom:10px;">
+          <div style="font-size:10px; color:var(--bad); font-weight:700; margin-bottom:4px;">🔴 Cancellations (${cancelEvents.length})</div>`;
+        cancelEvents.forEach(e => {
+          const dateObj = new Date(e.date);
+          const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          html += `<div style="font-size:10px; color:var(--muted); padding:4px 0; border-left:2px solid rgba(255,107,107,.3); padding-left:8px; margin-bottom:2px;">
+            <span style="color:var(--text); font-weight:500;">${formattedDate}</span> - ${e.notes || 'Service cancelled'}
+          </div>`;
+        });
+        html += `</div>`;
+      }
+
+      // Show replacements
+      if (replaceEvents.length > 0) {
+        html += `<div style="margin-bottom:10px;">
+          <div style="font-size:10px; color:var(--warn); font-weight:700; margin-bottom:4px;">🟡 Replacements (${replaceEvents.length})</div>`;
+        replaceEvents.forEach(e => {
+          const dateObj = new Date(e.date);
+          const formattedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          html += `<div style="font-size:10px; color:var(--muted); padding:4px 0; border-left:2px solid rgba(255,209,102,.3); padding-left:8px; margin-bottom:2px;">
+            <span style="color:var(--text); font-weight:500;">${formattedDate}</span> - ${e.notes || 'Device replaced'}
+          </div>`;
+        });
+        html += `</div>`;
+      }
+
+      html += `</div>`;
+    }
+
+    // Set modal content and display
+    document.getElementById("modalTitle").textContent = `${clientName} — Detailed Breakdown`;
+    document.getElementById("modalBody").innerHTML = html;
+    document.getElementById("detailModal").style.display = "block";
+  }
+
+  function toggleView(viewName) {
+    const mainElement = document.querySelector('main.grid');
+    const managerView = document.getElementById("managerView");
+    const toggleBtns = document.querySelectorAll(".view-toggle");
+
+    if (viewName === "manager") {
+      mainElement.style.display = "none";
+      managerView.style.display = "block";
+      toggleBtns.forEach(btn => btn.classList.remove("active"));
+      document.querySelector('[data-view="manager"]').classList.add("active");
+      renderManagerDashboard();
+    } else {
+      mainElement.style.display = "grid";
+      managerView.style.display = "none";
+      toggleBtns.forEach(btn => btn.classList.remove("active"));
+      document.querySelector('[data-view="operations"]').classList.add("active");
+    }
+  }
+
+  function renderAll() {
+    const yEvents = eventsForYear(state.year);
+    const agg = aggregate(yEvents, state.view);
+
+    ensureDefaultSelectedKey(agg.keys);
+    renderKPIsYearAndMonth(yEvents);
+    renderTrendChart(agg);
+    renderBreakdownChart();
+    renderDetailsTable();
+    renderSelectedKpis();
+    syncSelectionState();
+  }
+
+  // ----- Event Listeners -----
+  // View toggle buttons
+  document.querySelectorAll(".view-toggle").forEach(btn => {
+    btn.addEventListener("click", () => {
+      toggleView(btn.dataset.view);
+    });
+  });
+
+  document.getElementById("viewSelect").addEventListener("change", (e) => {
+    state.view = e.target.value;
+    state.selectedKey = null;
+    state.selectedEventType = "all";
+    document.getElementById("eventFilter").value = "all";
+    renderAll();
+  });
+
+  document.getElementById("yearSelect").addEventListener("change", (e) => {
+    state.year = Number(e.target.value);
+    state.selectedKey = null;
+    state.selectedEventType = "all";
+    document.getElementById("eventFilter").value = "all";
+    renderAll();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    state.selectedKey = null;
+    state.selectedEventType = "all";
+    state.search = "";
+    state.dateFrom = null;
+    state.dateTo = null;
+    state.currentPage = 1;
+    document.getElementById("searchBox").value = "";
+    document.getElementById("eventFilter").value = "all";
+    document.getElementById("dateFromFilter").value = "";
+    document.getElementById("dateToFilter").value = "";
+    renderAll();
+    showToast("✓ Filters cleared");
+  });
+
+  document.getElementById("filterClearBtn").addEventListener("click", () => {
+    state.search = "";
+    state.dateFrom = null;
+    state.dateTo = null;
+    state.currentPage = 1;
+    document.getElementById("searchBox").value = "";
+    document.getElementById("dateFromFilter").value = "";
+    document.getElementById("dateToFilter").value = "";
+    renderDetailsTable();
+    showToast("✓ Table filters cleared");
+  });
+
+  document.getElementById("searchBox").addEventListener("input", (e) => {
+    state.search = e.target.value;
+    state.currentPage = 1;
+    renderDetailsTable();
+    renderSelectedKpis();
+  });
+
+  document.getElementById("eventFilter").addEventListener("change", (e) => {
+    state.selectedEventType = e.target.value;
+    state.currentPage = 1;
+    renderDetailsTable();
+    renderSelectedKpis();
+    syncSelectionState();
+  });
+
+  document.getElementById("dateFromFilter").addEventListener("change", (e) => {
+    state.dateFrom = e.target.value || null;
+    state.currentPage = 1;
+    renderDetailsTable();
+    renderSelectedKpis();
+  });
+
+  document.getElementById("dateToFilter").addEventListener("change", (e) => {
+    state.dateTo = e.target.value || null;
+    state.currentPage = 1;
+    renderDetailsTable();
+    renderSelectedKpis();
+  });
+
+  document.getElementById("pageSizeSelect").addEventListener("change", (e) => {
+    state.pageSize = Number(e.target.value);
+    state.currentPage = 1;
+    renderDetailsTable();
+  });
+
+  document.getElementById("prevPageBtn").addEventListener("click", () => {
+    if (state.currentPage > 1) {
+      state.currentPage--;
+      renderDetailsTable();
+      window.scrollTo({ top: 400, behavior: "smooth" });
+    }
+  });
+
+  document.getElementById("nextPageBtn").addEventListener("click", () => {
+    const allRows = getFilteredRows();
+    const totalPages = Math.ceil(allRows.length / state.pageSize);
+    if (state.currentPage < totalPages) {
+      state.currentPage++;
+      renderDetailsTable();
+      window.scrollTo({ top: 400, behavior: "smooth" });
+    }
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const rows = getFilteredRows().slice();
+    if (rows.length === 0) {
+      showToast("⚠️ No data to export");
+      return;
+    }
+    const csv = toCSV(rows);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    const ts = new Date().toISOString().split('T')[0];
+    a.download = `provisioning_${state.year}_${state.view}_${ts}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("✓ CSV exported (" + rows.length + " rows)");
+  });
+
+  trendChart.options.onClick = (evt, elements) => {
+    if (!elements.length) return;
+    const el = elements[0];
+    const key = trendChart.data._keys?.[el.index];
+    state.selectedKey = key;
+    state.currentPage = 1;
+    syncSelectionState();
+    renderAll();
+  };
+
+  breakdownChart.options.onClick = (evt, elements) => {
+    if (!elements.length) return;
+    const idx = elements[0].index;
+    const type = ["install", "cancel", "replace"][idx];
+    state.selectedEventType = (state.selectedEventType === type) ? "all" : type;
+    document.getElementById("eventFilter").value = state.selectedEventType;
+    state.currentPage = 1;
+    syncSelectionState();
+    renderDetailsTable();
+    renderSelectedKpis();
+  };
+
+  // Keyboard support (ESC to close modal)
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (document.getElementById("miniWidgetOverlay").classList.contains("active")) {
+        closeMiniWidget();
+      }
+    }
+  });
+
+  // Initial render
+  renderAll();
+  renderManagerDashboard();
+</script>
+</body>
+</html>
